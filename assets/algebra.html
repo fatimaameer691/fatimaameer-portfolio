@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F9FC">
+<title>Algebra Lab — Group Theory</title>
+<style>
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace;
+  --font-serif: 'Cambria', 'Georgia', serif;
+  --bg: #F7F9FC; --bg-grid: rgba(15,23,42,0.025);
+  --surface: #FFFFFF; --surface-2: #F8FAFC; --surface-3: #F1F5F9;
+  --text: #1E293B; --text-2: #475569; --text-3: #94A3B8;
+  --primary: #4F46E5; --primary-2: #7C3AED;
+  --primary-soft: rgba(79,70,229,0.08); --primary-glow: rgba(79,70,229,0.25);
+  --success: #10B981; --success-soft: rgba(16,185,129,0.1);
+  --error: #EF4444; --error-soft: rgba(239,68,68,0.1);
+  --warning: #F59E0B; --warning-soft: rgba(245,158,11,0.1);
+  --info: #3B82F6; --info-soft: rgba(59,130,246,0.1);
+  --border: #E2E8F0; --border-2: #CBD5E1;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 4px 12px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
+  --shadow-lg: 0 20px 40px -12px rgba(15,23,42,0.12), 0 4px 12px rgba(15,23,42,0.04);
+  --sidebar-bg: #FFFFFF; --sidebar-text: #526078; --sidebar-text-active: #1E293B;
+  --sidebar-hover: #EEF2FF; --sidebar-active: #E0E7FF;
+  --radius-sm: 8px; --radius: 12px; --radius-md: 16px; --radius-lg: 24px;
+  --chart-bar: #4F46E5; --chart-bar-2: #7C3AED; --grid-line: #E2E8F0;
+}
+body.dark {
+  --bg: #0B1120; --bg-grid: rgba(148,163,184,0.03);
+  --surface: #151C2E; --surface-2: #1A2338; --surface-3: #1E293B;
+  --text: #F1F5F9; --text-2: #94A3B8; --text-3: #64748B;
+  --primary: #818CF8; --primary-2: #A78BFA;
+  --primary-soft: rgba(129,140,248,0.12); --primary-glow: rgba(129,140,248,0.3);
+  --success: #34D399; --success-soft: rgba(52,211,153,0.12);
+  --error: #F87171; --error-soft: rgba(248,113,113,0.12);
+  --warning: #FBBF24; --warning-soft: rgba(251,191,36,0.12);
+  --info: #60A5FA; --info-soft: rgba(96,165,250,0.12);
+  --border: #1E293B; --border-2: #334155;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 20px 40px -12px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+  --sidebar-bg: #0F172A; --sidebar-text: #94A3B8; --sidebar-text-active: #F1F5F9;
+  --sidebar-hover: #1E293B; --sidebar-active: #1E3A8A;
+  --chart-bar: #818CF8; --chart-bar-2: #A78BFA; --grid-line: #1E293B;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font-sans); background: var(--bg);
+  background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 48px 48px; color: var(--text); line-height: 1.6;
+  -webkit-font-smoothing: antialiased; display: flex;
+  transition: background-color .3s, color .3s;
+}
+.sidebar {
+  width: 280px; background: var(--sidebar-bg); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; height: 100vh; overflow-y: auto;
+  flex-shrink: 0; transition: transform .3s, background-color .3s; z-index: 100;
+}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-weight: 700; font-size: 20px; color: #fff;
+  box-shadow: 0 4px 16px var(--primary-glow); flex-shrink: 0;
+}
+.brand-text h1 { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; line-height: 1.2; }
+.brand-text span { font-size: 10px; color: var(--text-3); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
+.nav-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-3); padding: 18px 20px 8px; }
+.nav-item {
+  padding: 9px 16px; margin: 0 8px 2px; border-radius: var(--radius-sm);
+  cursor: pointer; font-weight: 500; font-size: 13.5px;
+  display: flex; align-items: center; gap: 10px; color: var(--sidebar-text);
+  transition: all .18s; position: relative; border: none; background: none;
+  width: calc(100% - 16px); text-align: left; font-family: inherit;
+}
+.nav-item .nav-num {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  width: 24px; height: 24px; border-radius: 6px; background: var(--surface-3);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-3); flex-shrink: 0; transition: all .18s;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: var(--sidebar-text-active); }
+.nav-item.active { background: var(--sidebar-active); color: var(--sidebar-text-active); font-weight: 600; }
+.nav-item.active .nav-num { background: var(--primary); color: #fff; }
+.nav-item.active::before {
+  content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; background: var(--primary); border-radius: 0 3px 3px 0;
+}
+.sidebar-footer { margin-top: auto; padding: 16px 20px; border-top: 1px solid var(--border); }
+.theme-toggle {
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+  padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 12.5px; font-weight: 600; width: 100%; font-family: inherit; transition: all .2s;
+}
+.theme-toggle:hover { background: var(--surface-3); color: var(--text); }
+.main-wrap { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.topbar {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 14px 28px; background: var(--surface);
+  border-bottom: 1px solid var(--border); z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.menu-btn { display: none; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 16px; line-height: 1; }
+.breadcrumb { font-size: 13px; color: var(--text-3); font-weight: 500; }
+.breadcrumb strong { color: var(--text); font-weight: 600; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.module-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary); padding: 6px 12px; border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+.content { flex: 1; overflow-y: auto; padding: 32px 40px 80px; scroll-behavior: smooth; }
+.content::-webkit-scrollbar { width: 10px; }
+.content::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 5px; }
+.content-inner { max-width: 1080px; margin: 0 auto; }
+.module { display: none; animation: fadeUp .35s cubic-bezier(.16,1,.3,1); }
+.module.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.module-header { margin-bottom: 28px; }
+.module-header h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.15; margin-bottom: 8px; color: var(--text); }
+.module-subtitle { font-size: 15.5px; color: var(--text-2); max-width: 720px; margin-bottom: 14px; }
+.module-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-3); font-weight: 500; }
+.module-meta span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; }
+h3 { font-size: 17px; font-weight: 700; margin: 32px 0 14px; display: flex; align-items: center; gap: 10px; color: var(--text); letter-spacing: -0.2px; }
+h3 .num { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; width: 26px; height: 26px; border-radius: 8px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px var(--primary-glow); flex-shrink: 0; }
+h3::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.box { border-radius: var(--radius); padding: 16px 20px; margin-bottom: 18px; display: flex; gap: 14px; align-items: flex-start; font-size: 14.5px; line-height: 1.6; }
+.box-icon { font-size: 20px; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+.box strong { font-weight: 700; }
+.box a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.prereq-box { background: var(--warning-soft); color: #92400E; border: 1px solid rgba(245,158,11,0.25); }
+body.dark .prereq-box { color: #FCD34D; border-color: rgba(251,191,36,0.3); }
+.intuition-box { background: var(--info-soft); color: #1E40AF; border: 1px solid rgba(59,130,246,0.2); }
+body.dark .intuition-box { color: #93C5FD; border-color: rgba(96,165,250,0.3); }
+.mistakes-box { background: var(--error-soft); color: #991B1B; border: 1px solid rgba(239,68,68,0.2); }
+body.dark .mistakes-box { color: #FCA5A5; border-color: rgba(248,113,113,0.3); }
+.mistakes-box ul { margin: 8px 0 0 18px; padding: 0; }
+.mistakes-box li { margin-bottom: 6px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 18px; transition: box-shadow .2s, border-color .2s; }
+.card:hover { box-shadow: var(--shadow-md); }
+.math-block { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--primary); border-radius: var(--radius); padding: 18px 22px; font-family: var(--font-serif); font-size: 15.5px; line-height: 1.85; margin-bottom: 18px; color: var(--text); overflow-x: auto; }
+.math-block em { color: var(--primary); font-style: italic; font-weight: 600; }
+.math-block strong { font-weight: 700; }
+.math-block sub, .math-block sup { font-size: .75em; }
+.math-block code { font-family: var(--font-mono); font-size: 13px; background: var(--primary-soft); color: var(--primary); padding: 2px 7px; border-radius: 5px; font-weight: 600; }
+.example-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; transition: box-shadow .2s; }
+.example-card:hover { box-shadow: var(--shadow-sm); }
+.example-header { padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.example-badge { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 5px; letter-spacing: 0.5px; text-transform: uppercase; }
+.example-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+.example-body { padding: 16px 18px; font-size: 14.5px; color: var(--text-2); line-height: 1.7; }
+.example-body p { margin-bottom: 8px; }
+.example-body p:last-child { margin-bottom: 0; }
+.example-body strong { color: var(--text); font-weight: 700; }
+.example-body code { font-family: var(--font-mono); font-size: 12.5px; background: var(--primary-soft); color: var(--primary); padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.example-body .non-example { background: var(--error-soft); color: #991B1B; padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; }
+body.dark .example-body .non-example { color: #FCA5A5; }
+.control-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 18px; }
+.control { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+.control label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); }
+input, select, textarea { font-family: var(--font-sans); font-size: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: var(--radius-sm); outline: none; transition: all .15s; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--surface); }
+textarea { resize: vertical; min-height: 70px; }
+.btn { font-family: var(--font-sans); background: linear-gradient(135deg, var(--primary), var(--primary-2)); border: none; color: #fff; padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13.5px; letter-spacing: -0.1px; cursor: pointer; transition: all .18s; box-shadow: 0 4px 14px var(--primary-glow); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--primary-glow); }
+.btn:active { transform: translateY(0); }
+.btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+.btn.secondary:hover { background: var(--surface); border-color: var(--border-2); box-shadow: var(--shadow-sm); }
+.result { background: var(--primary-soft); border: 1px solid rgba(79,70,229,0.15); border-radius: var(--radius); padding: 16px 20px; font-size: 14px; line-height: 1.7; color: var(--text); margin-bottom: 18px; }
+.result strong { color: var(--primary); font-weight: 700; }
+.result .big { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; display: block; margin: 4px 0; color: var(--primary); }
+.result.empty { background: var(--surface-2); color: var(--text-3); border-color: var(--border); }
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+th { background: var(--surface-2); color: var(--text); padding: 10px 8px; font-weight: 700; text-align: center; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+td { padding: 8px; text-align: center; color: var(--text-2); border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--primary-soft); }
+td.cayley-identity { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.chart-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; display: flex; justify-content: center; overflow-x: auto; }
+.chart-wrap svg { max-width: 100%; height: auto; }
+.chart-bar { fill: var(--chart-bar); transition: fill .15s; }
+.chart-bar:hover { fill: var(--chart-bar-2); }
+.axis-text { fill: var(--text-3); font-size: 10px; font-family: var(--font-mono); }
+.chart-label { fill: var(--text); font-size: 10.5px; font-weight: 600; font-family: var(--font-mono); }
+.grid-line { stroke: var(--grid-line); stroke-width: 1; }
+.axis-line { stroke: var(--border-2); stroke-width: 1.5; }
+.module-mcq { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 16px 18px; margin-bottom: 14px; }
+.module-mcq legend { font-weight: 700; color: var(--text); padding: 0 6px; font-size: 14px; }
+.module-mcq-options { display: grid; gap: 8px; margin-top: 12px; }
+.module-mcq-options label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); cursor: pointer; transition: all .15s; }
+.module-mcq-options label:hover { border-color: var(--primary); background: var(--primary-soft); }
+.module-mcq-options input { width: auto; margin: 2px 0 0; accent-color: var(--primary); flex-shrink: 0; }
+.module-mcq-feedback { font-size: 12.5px; font-weight: 600; margin: 10px 0 0; min-height: 18px; color: var(--text-3); }
+.module-mcq-feedback.good { color: var(--success); }
+.module-mcq-feedback.bad { color: var(--error); }
+.module-short { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.module-short > label { display: block; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; color: var(--text); }
+.module-short textarea { margin-bottom: 10px; }
+.module-model-answer { display: none; margin-top: 12px; padding: 13px 15px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--text-2); font-size: 13.5px; line-height: 1.7; }
+.module-model-answer.show { display: block; animation: fadeUp .25s ease; }
+.module-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+.module-nav .btn { flex: 1; justify-content: center; }
+.dash-hero { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-radius: var(--radius-lg); padding: 36px 40px; color: #fff; margin-bottom: 24px; position: relative; overflow: hidden; box-shadow: 0 20px 50px -12px var(--primary-glow); }
+.dash-hero::before { content: ''; position: absolute; top: -40%; right: -10%; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%); }
+.dash-hero h2 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; line-height: 1.15; position: relative; }
+.dash-hero p { color: rgba(255,255,255,0.92); font-size: 15.5px; max-width: 640px; line-height: 1.6; position: relative; }
+.dash-hero .stats { display: flex; gap: 36px; margin-top: 24px; position: relative; flex-wrap: wrap; }
+.dash-hero .stat .val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+.dash-hero .stat .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; font-weight: 600; }
+.start-here { background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius-md); padding: 22px 26px; margin-bottom: 24px; display: flex; align-items: center; gap: 18px; box-shadow: 0 8px 24px -8px var(--primary-glow); }
+.start-here-icon { font-size: 32px; flex-shrink: 0; }
+.start-here-content { flex: 1; }
+.start-here h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; color: var(--text); }
+.start-here p { font-size: 14px; color: var(--text-2); margin: 0; }
+.learning-path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.level-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; position: relative; overflow: hidden; }
+.level-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.level-card.foundation::before { background: var(--info); }
+.level-card.core::before { background: var(--primary); }
+.level-card.advanced::before { background: var(--primary-2); }
+.level-card.application::before { background: var(--success); }
+.level-card .level-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); margin-bottom: 8px; }
+.level-card h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.level-card p { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.module-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all .2s; position: relative; overflow: hidden; text-align: left; font-family: inherit; }
+.module-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 12px 30px -8px var(--primary-glow); }
+.module-card .mc-num { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+.module-card h4 { font-size: 15px; font-weight: 700; margin: 6px 0 4px; color: var(--text); letter-spacing: -0.2px; }
+.module-card p { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+.module-card .mc-arrow { position: absolute; top: 18px; right: 18px; color: var(--text-3); font-size: 16px; transition: all .2s; }
+.module-card:hover .mc-arrow { color: var(--primary); transform: translateX(3px); }
+.axiom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.axiom-list { display: flex; flex-direction: column; gap: 8px; }
+.axiom-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; font-weight: 500; color: var(--text-2); }
+.axiom-item .axiom-status { font-weight: 800; font-size: 14px; width: 22px; flex-shrink: 0; text-align: center; }
+.axiom-item.pass .axiom-status { color: var(--success); }
+.axiom-item.fail .axiom-status { color: var(--error); }
+.axiom-item.pass { border-color: rgba(16,185,129,0.3); }
+.axiom-item.fail { border-color: rgba(239,68,68,0.3); }
+.axiom-verdict { padding: 14px 18px; border-radius: var(--radius); font-weight: 700; font-size: 14.5px; text-align: center; margin-top: 14px; }
+.axiom-verdict.is-group { background: var(--success-soft); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+.axiom-verdict.not-group { background: var(--error-soft); color: var(--error); border: 1px solid rgba(239,68,68,0.3); }
+.axiom-verdict.abelian-note { display: block; font-size: 12px; font-weight: 500; margin-top: 4px; opacity: 0.85; }
+@media (max-width: 900px) {
+  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+  .sidebar.open { transform: translateX(0); }
+  .menu-btn { display: block; }
+  .content { padding: 24px 20px 60px; }
+  .learning-path { grid-template-columns: repeat(2, 1fr); }
+  .axiom-grid { grid-template-columns: 1fr; }
+  .module-header h2 { font-size: 24px; }
+  .dash-hero h2 { font-size: 24px; }
+  .dash-hero { padding: 26px 24px; }
+  .start-here { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .start-here .btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 560px) {
+  .learning-path { grid-template-columns: 1fr; }
+  .module-nav { flex-direction: column; }
+  .topbar { padding: 10px 16px; }
+  .content { padding: 20px 14px 50px; }
+}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; }
+.sidebar-overlay.show { display: block; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">G</div>
+    <div class="brand-text"><h1>Algebra Lab</h1><span>Group Theory</span></div>
+  </div>
+  <div class="nav-group-label">Overview</div>
+  <button class="nav-item active" data-module="dashboard"><span class="nav-num">01</span> Dashboard</button>
+  <div class="nav-group-label">Foundation</div>
+  <button class="nav-item" data-module="module1"><span class="nav-num">02</span> What is a Group?</button>
+  <button class="nav-item" data-module="module2"><span class="nav-num">03</span> Cayley Tables</button>
+  <button class="nav-item" data-module="module3"><span class="nav-num">04</span> Subgroups &amp; Cosets</button>
+  <div class="nav-group-label">Core</div>
+  <button class="nav-item" data-module="module4"><span class="nav-num">05</span> Cyclic Groups &amp; φ(n)</button>
+  <button class="nav-item" data-module="module5"><span class="nav-num">06</span> Finite Abelian Groups</button>
+  <button class="nav-item" data-module="module6"><span class="nav-num">07</span> Permutation Groups Sₙ</button>
+  <button class="nav-item" data-module="module7"><span class="nav-num">08</span> Parity &amp; Aₙ</button>
+  <div class="nav-group-label">Advanced</div>
+  <button class="nav-item" data-module="module8"><span class="nav-num">09</span> Dihedral Groups Dₙ</button>
+  <button class="nav-item" data-module="module9"><span class="nav-num">10</span> Center &amp; Normal Subgroups</button>
+  <button class="nav-item" data-module="module10"><span class="nav-num">11</span> Homomorphisms</button>
+  <div class="nav-group-label">Application</div>
+  <button class="nav-item" data-module="module11"><span class="nav-num">12</span> Industry &amp; Real World</button>
+  <button class="nav-item" data-module="module12"><span class="nav-num">13</span> Modelling Lab</button>
+  <button class="nav-item" data-module="module13"><span class="nav-num">14</span> Master Exercises</button>
+  <button class="nav-item" data-module="module14"><span class="nav-num">15</span> Group Explorer</button>
+  <div class="sidebar-footer"><button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button></div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="breadcrumb" id="breadcrumb"><strong>Dashboard</strong></div>
+    </div>
+    <div class="topbar-right"><span class="module-tag" id="moduleTag">MODULE 01</span></div>
+  </header>
+
+  <main class="content" id="content">
+    <div class="content-inner" id="contentInner">
+      <!-- Modules will be rendered by JavaScript for maintainability -->
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   GLOBAL DATA & HELPERS
+   ============================================================ */
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function partitionNumber(n) {
+  const p = new Array(n + 1).fill(0); p[0] = 1;
+  for (let i = 1; i <= n; i++) for (let j = i; j <= n; j++) p[j] += p[j - i];
+  return p[n];
+}
+function primeFactors(n) {
+  const f = {}; let d = 2;
+  while (d * d <= n) { while (n % d === 0) { f[d] = (f[d] || 0) + 1; n = Math.floor(n / d); } d++; }
+  if (n > 1) f[n] = (f[n] || 0) + 1;
+  return f;
+}
+function phi(n) {
+  let r = n, m = n;
+  for (let p = 2; p * p <= m; p++) {
+    if (m % p === 0) { while (m % p === 0) m = Math.floor(m / p); r -= Math.floor(r / p); }
+  }
+  if (m > 1) r -= Math.floor(r / m);
+  return r;
+}
+function getGenerators(n) { const g = []; for (let i = 1; i < n; i++) if (gcd(i, n) === 1) g.push(i); return g; }
+function countAbelian(n) { const f = primeFactors(n); let c = 1; for (const e in f) c *= partitionNumber(f[e]); return c; }
+
+function permToArray(p) {
+  const map = { 'e': [1,2,3], '(12)': [2,1,3], '(13)': [3,2,1], '(23)': [1,3,2], '(123)': [2,3,1], '(132)': [3,1,2] };
+  return map[p];
+}
+function arrayToPerm(a) {
+  const map = { '1,2,3': 'e','2,1,3': '(12)','3,2,1': '(13)','1,3,2': '(23)','2,3,1': '(123)','3,1,2': '(132)' };
+  return map[a.join(',')];
+}
+function composePerm(p, q) {
+  const pa = permToArray(p), qa = permToArray(q);
+  if (!pa || !qa) return p;
+  const r = qa.map(x => pa[x - 1]);
+  return arrayToPerm(r) || p;
+}
+function parsePermutation(str) {
+  const a = str.split(',').map(s => parseInt(s.trim(), 10));
+  if (a.some(v => isNaN(v))) return null;
+  const n = a.length; const set = new Set(a);
+  if (set.size !== n) return null;
+  for (const v of a) if (v < 1 || v > n) return null;
+  return a;
+}
+function decomposeCycles(perm) {
+  const n = perm.length, vis = new Array(n).fill(false), cycles = [];
+  for (let i = 0; i < n; i++) {
+    if (!vis[i]) {
+      const cyc = []; let j = i;
+      while (!vis[j]) { vis[j] = true; cyc.push(j + 1); j = perm[j] - 1; }
+      cycles.push(cyc);
+    }
+  }
+  return cycles;
+}
+function cycleOrder(cycles) { let o = 1; for (const c of cycles) o = o * c.length / gcd(o, c.length); return o; }
+function permutationParity(perm) {
+  const n = perm.length, vis = new Array(n).fill(false); let c = 0;
+  for (let i = 0; i < n; i++) { if (!vis[i]) { let j = i; while (!vis[j]) { vis[j] = true; j = perm[j] - 1; } c++; } }
+  return (n - c) % 2 === 0 ? 'even' : 'odd';
+}
+function generatePermutations(n) {
+  const arr = Array.from({ length: n }, (_, i) => i + 1);
+  const result = [];
+  function permute(a, l) {
+    if (l === a.length - 1) { result.push(a.slice()); return; }
+    for (let i = l; i < a.length; i++) {
+      [a[l], a[i]] = [a[i], a[l]];
+      permute(a, l + 1);
+      [a[l], a[i]] = [a[i], a[l]];
+    }
+  }
+  permute(arr, 0); return result;
+}
+
+function dnMultiply(a, b, n) {
+  function parse(el) {
+    if (el === 'e') return { k: 0, refl: false };
+    if (el.startsWith('sr')) {
+      const k = el === 'sr' ? 1 : parseInt(el.slice(2).replace('²','2').replace('³','3').replace('⁴','4').replace('⁵','5'));
+      return { k: isNaN(k) ? 1 : k, refl: true };
+    }
+    if (el.startsWith('r')) {
+      if (el === 'r') return { k: 1, refl: false };
+      const exp = el.slice(1).replace('²','2').replace('³','3').replace('⁴','4').replace('⁵','5');
+      const k = parseInt(exp);
+      return { k: isNaN(k) ? 1 : k, refl: false };
+    }
+    return { k: 0, refl: false };
+  }
+  const A = parse(a), B = parse(b);
+  let k, refl;
+  if (!A.refl) { k = (A.k + B.k) % n; refl = B.refl; }
+  else { k = (A.k - B.k + n) % n; refl = !B.refl; }
+  if (!refl) {
+    if (k === 0) return 'e'; if (k === 1) return 'r';
+    if (k === 2) return 'r²'; if (k === 3) return 'r³';
+    if (k === 4) return 'r⁴'; if (k === 5) return 'r⁵';
+    return 'r' + k;
+  } else {
+    if (k === 0) return 's'; if (k === 1) return 'sr';
+    if (k === 2) return 'sr²'; if (k === 3) return 'sr³';
+    if (k === 4) return 'sr⁴'; if (k === 5) return 'sr⁵';
+    return 'sr' + k;
+  }
+}
+function modPow(base, exp, mod) {
+  let result = 1; base = base % mod;
+  while (exp > 0) {
+    if (exp % 2 === 1) result = (result * base) % mod;
+    exp = Math.floor(exp / 2); base = (base * base) % mod;
+  }
+  return result;
+}
+function modInverse(a, m) {
+  let [old_r, r] = [a, m]; let [old_s, s] = [1, 0];
+  while (r !== 0) {
+    const q = Math.floor(old_r / r);
+    [old_r, r] = [r, old_r - q * r]; [old_s, s] = [s, old_s - q * s];
+  }
+  if (old_r !== 1) return null;
+  return ((old_s % m) + m) % m;
+}
+function computeCenter(G) {
+  const center = [];
+  for (const g of G.elements) {
+    let commutesAll = true;
+    for (const x of G.elements) if (G.op(g, x) !== G.op(x, g)) { commutesAll = false; break; }
+    if (commutesAll) center.push(g);
+  }
+  return center;
+}
+function isSubgroup(sub, G) {
+  if (sub.length === 0) return false;
+  if (!sub.includes(G.identity)) return false;
+  for (const a of sub) for (const b of sub) if (!sub.includes(G.op(a, b))) return false;
+  for (const a of sub) {
+    let found = false;
+    for (const b of sub) if (G.op(a, b) === G.identity) { found = true; break; }
+    if (!found) return false;
+  }
+  return true;
+}
+function findAllSubgroups(G) {
+  const els = G.elements, subs = [];
+  const others = els.filter(e => e !== G.identity);
+  const total = Math.pow(2, others.length);
+  if (others.length > 12) return [];
+  for (let mask = 0; mask < total; mask++) {
+    const sub = [G.identity];
+    for (let i = 0; i < others.length; i++) if (mask & (1 << i)) sub.push(others[i]);
+    if (isSubgroup(sub, G)) subs.push(sub);
+  }
+  subs.sort((a, b) => a.length - b.length);
+  return subs;
+}
+
+/* ============================================================
+   GROUP LIBRARY (bigger — for explorers)
+   ============================================================ */
+const groups = {
+  Z2: { name: 'ℤ₂', elements: [0,1], op: (a,b) => (a+b)%2, identity: 0 },
+  Z3: { name: 'ℤ₃', elements: [0,1,2], op: (a,b) => (a+b)%3, identity: 0 },
+  Z4: { name: 'ℤ₄', elements: [0,1,2,3], op: (a,b) => (a+b)%4, identity: 0 },
+  Z5: { name: 'ℤ₅', elements: [0,1,2,3,4], op: (a,b) => (a+b)%5, identity: 0 },
+  Z6: { name: 'ℤ₆', elements: [0,1,2,3,4,5], op: (a,b) => (a+b)%6, identity: 0 },
+  Z8: { name: 'ℤ₈', elements: [0,1,2,3,4,5,6,7], op: (a,b) => (a+b)%8, identity: 0 },
+  Z12: { name: 'ℤ₁₂', elements: [0,1,2,3,4,5,6,7,8,9,10,11], op: (a,b) => (a+b)%12, identity: 0 },
+  V4: { name: 'V₄', elements: ['e','a','b','c'], op: (a,b) => {
+      const idx = { e:[0,1,2,3], a:[1,0,3,2], b:[2,3,0,1], c:[3,2,1,0] };
+      return ['e','a','b','c'][idx[a][['e','a','b','c'].indexOf(b)]];
+    }, identity: 'e' },
+  S3: { name: 'S₃', elements: ['e','(12)','(13)','(23)','(123)','(132)'], op: (a,b) => composePerm(a,b), identity: 'e' },
+  D3: { name: 'D₃', elements: ['e','r','r²','s','sr','sr²'], op: (a,b) => dnMultiply(a,b,3), identity: 'e' },
+  D4: { name: 'D₄', elements: ['e','r','r²','r³','s','sr','sr²','sr³'], op: (a,b) => dnMultiply(a,b,4), identity: 'e' },
+  D5: { name: 'D₅', elements: ['e','r','r²','r³','r⁴','s','sr','sr²','sr³','sr⁴'], op: (a,b) => dnMultiply(a,b,5), identity: 'e' },
+  D6: { name: 'D₆', elements: ['e','r','r²','r³','r⁴','r⁵','s','sr','sr²','sr³','sr⁴','sr⁵'], op: (a,b) => dnMultiply(a,b,6), identity: 'e' }
+};
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const navItems = document.querySelectorAll('.nav-item');
+const modules = document.querySelectorAll('.module');
+const breadcrumb = document.getElementById('breadcrumb');
+const moduleTag = document.getElementById('moduleTag');
+const content = document.getElementById('content');
+
+const moduleTitles = {
+  dashboard: 'Dashboard', module1: 'What is a Group?', module2: 'Cayley Tables',
+  module3: 'Subgroups & Cosets', module4: 'Cyclic Groups & φ(n)',
+  module5: 'Finite Abelian Groups', module6: 'Permutation Groups Sₙ',
+  module7: 'Parity & Aₙ', module8: 'Dihedral Groups Dₙ',
+  module9: 'Center & Normal Subgroups', module10: 'Homomorphisms',
+  module11: 'Industry & Real World', module12: 'Modelling Lab',
+  module13: 'Master Exercises', module14: 'Group Explorer'
+};
+const moduleNumbers = {
+  dashboard: '01', module1: '02', module2: '03', module3: '04',
+  module4: '05', module5: '06', module6: '07', module7: '08',
+  module8: '09', module9: '10', module10: '11', module11: '12',
+  module12: '13', module13: '14', module14: '15'
+};
+
+function goTo(id) {
+  if (!moduleTitles[id]) return;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.module === id));
+  document.querySelectorAll('.module').forEach(m => m.classList.toggle('active', m.id === id));
+  breadcrumb.innerHTML = '<strong>' + moduleTitles[id] + '</strong>';
+  moduleTag.textContent = 'MODULE ' + moduleNumbers[id];
+  content.scrollTop = 0;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+//navItems.forEach(n => n.addEventListener('click', () => goTo(n.dataset.module)));
+
+/* THEME */
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('algebra-theme');
+if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+  document.body.classList.add('dark'); themeToggle.textContent = '☀️ Light Mode';
+}
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  themeToggle.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+  localStorage.setItem('algebra-theme', isDark ? 'dark' : 'light');
+});
+
+/* MOBILE SIDEBAR */
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('show');
+});
+document.getElementById('sidebarOverlay').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+});
+
+/* GLOBAL MCQ & SHORT ANSWER HANDLERS */
+function attachGlobalHandlers() {
+  document.querySelectorAll('.module-mcq').forEach(fieldset => {
+    const correct = fieldset.dataset.correct;
+    const feedback = fieldset.querySelector('.module-mcq-feedback');
+    fieldset.querySelectorAll('input[type=radio]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isCorrect = radio.value === correct;
+        feedback.className = 'module-mcq-feedback ' + (isCorrect ? 'good' : 'bad');
+        feedback.textContent = isCorrect ? '✓ Correct! ' + (feedback.dataset.explanation || '') : '✗ Not quite. Try again.';
+      });
+    });
+  });
+  document.querySelectorAll('.module-answer-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const answer = btn.parentElement.querySelector('.module-model-answer');
+      if (answer) {
+        answer.classList.toggle('show');
+        btn.textContent = answer.classList.contains('show') ? 'Hide model answer' : 'Show model answer';
+      }
+    });
+  });
+}
+
+/* ============================================================
+   RENDER ALL MODULES
+   ============================================================ */
+const contentInner = document.getElementById('contentInner');
+
+contentInner.innerHTML = `
+<!-- DASHBOARD -->
+<section class="module active" id="dashboard">
+  <div class="dash-hero">
+    <h2>Welcome to Algebra Lab</h2>
+    <p>A beginner-friendly, computation-driven environment for learning group theory — from first principles to industrial applications.</p>
+    <div class="stats">
+      <div class="stat"><div class="val">15</div><div class="lbl">Modules</div></div>
+      <div class="stat"><div class="val">∞</div><div class="lbl">Computations</div></div>
+      <div class="stat"><div class="val">4</div><div class="lbl">Case Studies</div></div>
+    </div>
+  </div>
+  <div class="start-here">
+    <div class="start-here-icon">🚀</div>
+    <div class="start-here-content">
+      <h3>New to groups? Start here.</h3>
+      <p>Begin with Module 02 — "What is a Group?" — no prior knowledge needed.</p>
+    </div>
+    <button class="btn" onclick="goTo('module1')">Start Learning →</button>
+  </div>
+  <h3><span class="num">✦</span> Learning Path</h3>
+  <div class="learning-path">
+    <div class="level-card foundation"><div class="level-badge">Level 1</div><h4>Foundation</h4><p>Groups, axioms, Cayley tables, subgroups</p></div>
+    <div class="level-card core"><div class="level-badge">Level 2</div><h4>Core</h4><p>Cyclic, abelian, permutation, parity</p></div>
+    <div class="level-card advanced"><div class="level-badge">Level 3</div><h4>Advanced</h4><p>Dihedral, center, homomorphisms</p></div>
+    <div class="level-card application"><div class="level-badge">Level 4</div><h4>Application</h4><p>Industry, modelling, master exercises</p></div>
+  </div>
+  <h3><span class="num">✦</span> All Modules</h3>
+  <div class="module-grid">
+    <button class="module-card" onclick="goTo('module1')"><span class="mc-num">MODULE 02</span><h4>What is a Group?</h4><p>Axioms, examples, and the axiom checker.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module2')"><span class="mc-num">MODULE 03</span><h4>Cayley Tables</h4><p>Group structure made visible.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module3')"><span class="mc-num">MODULE 04</span><h4>Subgroups &amp; Cosets</h4><p>Groups inside groups; Lagrange's theorem.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module4')"><span class="mc-num">MODULE 05</span><h4>Cyclic Groups &amp; φ(n)</h4><p>Generators and Euler's totient.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module5')"><span class="mc-num">MODULE 06</span><h4>Finite Abelian Groups</h4><p>Fundamental theorem and classification.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module6')"><span class="mc-num">MODULE 07</span><h4>Permutation Groups Sₙ</h4><p>Cycles, order, and cycle graphs.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module7')"><span class="mc-num">MODULE 08</span><h4>Parity &amp; Aₙ</h4><p>Even/odd permutations and the alternating group.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module8')"><span class="mc-num">MODULE 09</span><h4>Dihedral Groups Dₙ</h4><p>Symmetries of regular polygons.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module9')"><span class="mc-num">MODULE 10</span><h4>Center &amp; Normal Subgroups</h4><p>Commuting elements and normality.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module10')"><span class="mc-num">MODULE 11</span><h4>Homomorphisms</h4><p>Structure-preserving maps between groups.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module11')"><span class="mc-num">MODULE 12</span><h4>Industry &amp; Real World</h4><p>RSA, robotics, chemistry, coding theory.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module12')"><span class="mc-num">MODULE 13</span><h4>Modelling Lab</h4><p>Build your own group model.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module13')"><span class="mc-num">MODULE 14</span><h4>Master Exercises</h4><p>Comprehensive assessment with solutions.</p><span class="mc-arrow">→</span></button>
+    <button class="module-card" onclick="goTo('module14')"><span class="mc-num">MODULE 15</span><h4>Group Explorer</h4><p>Enter any group — get full info.</p><span class="mc-arrow">→</span></button>
+  </div>
+  <div class="module-nav"><span></span><button class="btn" onclick="goTo('module1')">Next: What is a Group? →</button></div>
+</section>
+
+<!-- MODULE 02: WHAT IS A GROUP -->
+<section class="module" id="module1">
+  <div class="module-header">
+    <h2>What is a Group?</h2>
+    <p class="module-subtitle">The four axioms that define a group, with examples and an interactive axiom checker.</p>
+    <div class="module-meta"><span>⏱ 15 min read</span><span>📊 6 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before this module:</strong> None — you can start here! Basic set notation (∈, ⊂) is helpful but not required.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Imagine a clock. You can add hours: 3 + 5 = 8, but 8 + 5 = 1 (it wraps around). The clock's hours form a <strong>group</strong> — you can add, the result is always a valid hour, there's a zero (12), and every hour has an opposite (3 + 9 = 12).</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    A group (<em>G</em>, ∗) is a set <em>G</em> with a binary operation ∗ satisfying:
+    <br><br>
+    <strong>(G1) Closure:</strong> <em>a ∗ b ∈ G</em> for all <em>a, b ∈ G</em><br>
+    <strong>(G2) Associativity:</strong> <em>(a ∗ b) ∗ c = a ∗ (b ∗ c)</em><br>
+    <strong>(G3) Identity:</strong> ∃ <em>e ∈ G</em> such that <em>e ∗ a = a ∗ e = a</em><br>
+    <strong>(G4) Inverses:</strong> ∀ <em>a ∈ G</em>, ∃ <em>a⁻¹ ∈ G</em> with <em>a ∗ a⁻¹ = e</em>
+    <br><br>
+    If additionally <strong>(G5) Commutativity</strong> holds (<em>a ∗ b = b ∗ a</em>), then <em>G</em> is called <strong>abelian</strong>.
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">(ℤ, +) — Integers under addition</span></div><div class="example-body"><p><strong>Elements:</strong> {…, −2, −1, 0, 1, 2, …}</p><p><strong>Identity:</strong> 0 &nbsp;·&nbsp; <strong>Inverse of a:</strong> −a</p><p><strong>Conclusion:</strong> Infinite abelian group ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">(ℤ₅, +) — 5-hour clock</span></div><div class="example-body"><p><strong>Elements:</strong> {0, 1, 2, 3, 4}</p><p><strong>Operation:</strong> mod 5 addition. <code>3 + 4 = 2</code></p><p><strong>Conclusion:</strong> Finite abelian group of order 5 ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">(ℤₙ, +) — General clock</span></div><div class="example-body"><p><strong>Elements:</strong> {0, 1, …, n−1} &nbsp;·&nbsp; <strong>Identity:</strong> 0</p><p><strong>Conclusion:</strong> Cyclic group of order n ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">({1, −1}, ×)</span></div><div class="example-body"><p><strong>Elements:</strong> {1, −1} &nbsp;·&nbsp; <strong>Identity:</strong> 1</p><p><strong>Conclusion:</strong> Smallest non-trivial group, ℤ₂ in disguise ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 5</span><span class="example-title">S₃ — first non-abelian group</span></div><div class="example-body"><p><strong>Elements:</strong> e, (12), (13), (23), (123), (132) — 6 permutations</p><p><strong>Not abelian:</strong> (12)(13) = (132), but (13)(12) = (123). Different!</p><p><strong>Conclusion:</strong> Smallest non-abelian group, order 6 ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 6</span><span class="example-title">❌ Non-example: (ℤ, ×)</span></div><div class="example-body"><p><strong>Problem:</strong> 2 has no inverse in ℤ — no integer x with 2x = 1.</p><div class="non-example"><strong>✗ (G4) fails.</strong> Not a group, only a monoid.</div></div></div>
+  <h3><span class="num">3</span> Interactive Axiom Checker + Visualizer</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Select structure (10 options)</label><select id="axiomSelect">
+        <option value="Z4">ℤ₄ — addition mod 4</option>
+        <option value="Z5">ℤ₅ — addition mod 5</option>
+        <option value="Z6">ℤ₆ — addition mod 6</option>
+        <option value="Z8">ℤ₈ — addition mod 8</option>
+        <option value="V4">V₄ — Klein four-group</option>
+        <option value="S3">S₃ — permutations of 3</option>
+        <option value="D3">D₃ — triangle symmetries</option>
+        <option value="D4">D₄ — square symmetries</option>
+        <option value="Zx">(ℤ, ×) — integers × (NOT group)</option>
+        <option value="Z3x">({0,1,2}, × mod 3) (NOT group)</option>
+      </select></div>
+      <button class="btn" id="axiomBtn">Check Axioms</button>
+    </div>
+    <div class="result empty" id="axiomResult">Select a structure and click "Check Axioms".</div>
+    <div class="axiom-grid" id="axiomGrid" style="display:none;">
+      <div class="axiom-list" id="axiomList"></div>
+      <div id="axiomTableWrap"></div>
+    </div>
+    <div id="axiomViz"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Zero must be in every group."</strong> — No, only the <em>identity</em> is required.</li><li><strong>"Every set with an operation is a group."</strong> — (ℤ, ×) fails: 2 has no inverse.</li><li><strong>"Abelian = cyclic."</strong> — No. V₄ is abelian but not cyclic.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="2"><legend>1. Which is NOT a group?</legend><div class="module-mcq-options"><label><input type="radio" name="m1q1" value="0"> (ℤ₄, +)</label><label><input type="radio" name="m1q1" value="1"> (ℤ₅, +)</label><label><input type="radio" name="m1q1" value="2"> (ℤ, ×)</label></div><p class="module-mcq-feedback" data-explanation="(ℤ, ×) is not a group — most integers have no multiplicative inverse."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="1"><legend>2. Identity of (ℤ₅, +)?</legend><div class="module-mcq-options"><label><input type="radio" name="m1q2" value="0"> 1</label><label><input type="radio" name="m1q2" value="1"> 0</label><label><input type="radio" name="m1q2" value="2"> 5</label></div><p class="module-mcq-feedback" data-explanation="Adding 0 leaves every element unchanged."></p></fieldset>
+  <div class="module-short"><label>Short question: Give a real-world example of a group and identify its identity.</label><textarea rows="3" placeholder="Write 2-4 sentences..."></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> A 12-hour clock forms ℤ₁₂ under addition mod 12. Identity is 0 (or 12). Adding 0 hours changes nothing, and 3 + 9 = 12 ≡ 0.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('dashboard')">← Previous</button><button class="btn" onclick="goTo('module2')">Next: Cayley Tables →</button></div>
+</section>
+
+<!-- MODULE 03: CAYLEY TABLES -->
+<section class="module" id="module2">
+  <div class="module-header">
+    <h2>Cayley Tables &amp; Group Structure</h2>
+    <p class="module-subtitle">A Cayley table shows every possible product in a group — making structure visible at a glance.</p>
+    <div class="module-meta"><span>⏱ 12 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before this module:</strong> <a onclick="goTo('module1')">Group axioms</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> A Cayley table is a multiplication table for groups. If you can read one, you instantly see whether the group is abelian, the identity, and each element's inverse.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    For a finite group <em>G</em>, the <strong>Cayley table</strong> has entry <em>gᵢ ∗ gⱼ</em> in row <em>i</em>, column <em>j</em>.
+    <br><br>
+    • Identity row/column repeats headers.<br>
+    • Each row and column is a permutation (Latin square).<br>
+    • Symmetric table ⇔ abelian.<br>
+    • Inverse of <em>a</em> is the <em>b</em> with <em>a ∗ b = e</em>.
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">Cayley table of ℤ₄</span></div><div class="example-body">
+    <div class="table-wrap"><table><thead><tr><th>+</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
+      <tr><td class="cayley-identity"><strong>0</strong></td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+      <tr><td class="cayley-identity"><strong>1</strong></td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+      <tr><td class="cayley-identity"><strong>2</strong></td><td>2</td><td>3</td><td>0</td><td>1</td></tr>
+      <tr><td class="cayley-identity"><strong>3</strong></td><td>3</td><td>0</td><td>1</td><td>2</td></tr>
+    </tbody></table></div>
+    <p><strong>Symmetric → abelian.</strong> Inverse pairs: (1,3), (2,2), (0,0).</p>
+  </div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">Cayley table of V₄</span></div><div class="example-body">
+    <div class="table-wrap"><table><thead><tr><th>∗</th><th>e</th><th>a</th><th>b</th><th>c</th></tr></thead><tbody>
+      <tr><td class="cayley-identity"><strong>e</strong></td><td>e</td><td>a</td><td>b</td><td>c</td></tr>
+      <tr><td class="cayley-identity"><strong>a</strong></td><td>a</td><td>e</td><td>c</td><td>b</td></tr>
+      <tr><td class="cayley-identity"><strong>b</strong></td><td>b</td><td>c</td><td>e</td><td>a</td></tr>
+      <tr><td class="cayley-identity"><strong>c</strong></td><td>c</td><td>b</td><td>a</td><td>e</td></tr>
+    </tbody></table></div>
+    <p><strong>Symmetric → abelian.</strong> Every element its own inverse. Not cyclic.</p>
+  </div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">Cayley table of S₃ (non-abelian)</span></div><div class="example-body">
+    <p>Using e, (12), (13), (23), (123), (132):</p>
+    <div class="table-wrap"><table><thead><tr><th>∘</th><th>e</th><th>(12)</th><th>(13)</th><th>(23)</th><th>(123)</th><th>(132)</th></tr></thead><tbody>
+      <tr><td class="cayley-identity"><strong>e</strong></td><td>e</td><td>(12)</td><td>(13)</td><td>(23)</td><td>(123)</td><td>(132)</td></tr>
+      <tr><td class="cayley-identity"><strong>(12)</strong></td><td>(12)</td><td>e</td><td>(132)</td><td>(123)</td><td>(13)</td><td>(23)</td></tr>
+      <tr><td class="cayley-identity"><strong>(13)</strong></td><td>(13)</td><td>(123)</td><td>e</td><td>(132)</td><td>(23)</td><td>(12)</td></tr>
+      <tr><td class="cayley-identity"><strong>(23)</strong></td><td>(23)</td><td>(132)</td><td>(123)</td><td>e</td><td>(12)</td><td>(13)</td></tr>
+      <tr><td class="cayley-identity"><strong>(123)</strong></td><td>(123)</td><td>(23)</td><td>(12)</td><td>(13)</td><td>(132)</td><td>e</td></tr>
+      <tr><td class="cayley-identity"><strong>(132)</strong></td><td>(132)</td><td>(13)</td><td>(23)</td><td>(12)</td><td>e</td><td>(123)</td></tr>
+    </tbody></table></div>
+    <p><strong>NOT symmetric.</strong> (12)∘(13) = (132) but (13)∘(12) = (123).</p>
+  </div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">Reading identity and inverses</span></div><div class="example-body"><p>In ℤ₄: identity is 0 (its row = headers). Inverse of 1 is 3 (row 1, col 3 = 0). Inverse of 2 is 2 (row 2, col 2 = 0).</p></div></div>
+  <h3><span class="num">3</span> Interactive Cayley Table Generator + Visualizer</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Select a group (12 options)</label><select id="cayleySelect">
+        <option value="Z2">ℤ₂ (order 2)</option>
+        <option value="Z3">ℤ₃ (order 3)</option>
+        <option value="Z4">ℤ₄ (order 4)</option>
+        <option value="V4">V₄ (order 4, Klein)</option>
+        <option value="Z5">ℤ₅ (order 5)</option>
+        <option value="Z6">ℤ₆ (order 6)</option>
+        <option value="S3">S₃ (order 6, non-abelian)</option>
+        <option value="D3">D₃ (order 6, ≅ S₃)</option>
+        <option value="Z8">ℤ₈ (order 8)</option>
+        <option value="D4">D₄ (order 8)</option>
+        <option value="Z12">ℤ₁₂ (order 12)</option>
+        <option value="D5">D₅ (order 10)</option>
+      </select></div>
+      <button class="btn" id="cayleyBtn">Show Cayley Table</button>
+    </div>
+    <div class="result empty" id="cayleyResult">Select a group and click "Show Cayley Table".</div>
+    <div id="cayleyTableWrap"></div>
+    <div id="cayleyViz"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Every Cayley table is symmetric."</strong> — No, only abelian. S₃ is not.</li><li><strong>"a·b = b·a always."</strong> — Only in abelian groups.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. Symmetric Cayley table means...</legend><div class="module-mcq-options"><label><input type="radio" name="m2q1" value="0"> Cyclic</label><label><input type="radio" name="m2q1" value="1"> Abelian</label><label><input type="radio" name="m2q1" value="2"> Order 2</label></div><p class="module-mcq-feedback" data-explanation="Symmetry of the table means a·b = b·a, i.e. commutativity."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. Where do you find the inverse of a?</legend><div class="module-mcq-options"><label><input type="radio" name="m2q2" value="0"> Element b in row a with entry = identity</label><label><input type="radio" name="m2q2" value="1"> Last column</label><label><input type="radio" name="m2q2" value="2"> Diagonal</label></div><p class="module-mcq-feedback" data-explanation="a·b = e means b is the inverse of a."></p></fieldset>
+  <div class="module-short"><label>Short: How can you tell from a Cayley table whether a group is abelian?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> A group is abelian if and only if its Cayley table is symmetric across the main diagonal. If you find any asymmetric pair (like (12)·(13) ≠ (13)·(12) in S₃), the group is non-abelian.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module1')">← Previous</button><button class="btn" onclick="goTo('module3')">Next: Subgroups →</button></div>
+</section>
+
+<!-- MODULE 04: SUBGROUPS -->
+<section class="module" id="module3">
+  <div class="module-header">
+    <h2>Subgroups, Cosets &amp; Lagrange's Theorem</h2>
+    <p class="module-subtitle">A subgroup is a group inside a group. Cosets partition the group, and Lagrange's theorem constrains their sizes.</p>
+    <div class="module-meta"><span>⏱ 14 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before this module:</strong> <a onclick="goTo('module1')">Group axioms</a>, <a onclick="goTo('module2')">Cayley tables</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> A subgroup is a smaller group inside a bigger one — like even hours {0,2,4,6,8,10} inside a 12-hour clock. Cosets are "shifted copies" that perfectly partition the group.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <strong>Subgroup</strong> <em>H ≤ G</em>: subset that's itself a group under the same operation.
+    <br><br>
+    <strong>Left coset:</strong> <em>aH = {ah : h ∈ H}</em>. Left cosets partition <em>G</em>.
+    <br><br>
+    <strong>Lagrange's Theorem:</strong> <em>|H|</em> divides <em>|G|</em>, and the index is <em>[G : H] = |G| / |H|</em>.
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">Subgroups of ℤ₆</span></div><div class="example-body"><p>Orders dividing 6: 1, 2, 3, 6.</p><ul style="margin-left:18px; color: var(--text-2);"><li>{0} — order 1</li><li>{0, 3} — order 2</li><li>{0, 2, 4} — order 3</li><li>ℤ₆ — order 6</li></ul><p><strong>No subgroups of order 4 or 5 — Lagrange forbids.</strong></p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">Cosets of H={0,3} in ℤ₆</span></div><div class="example-body"><p>3 cosets (index 3):</p><ul style="margin-left:18px; color: var(--text-2);"><li>0 + H = {0, 3}</li><li>1 + H = {1, 4}</li><li>2 + H = {2, 5}</li></ul><p>Disjoint, union = ℤ₆. Each size 2. 2 × 3 = 6 ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">Subgroups of S₃</span></div><div class="example-body"><p>Orders 1, 2, 3, 6:</p><ul style="margin-left:18px; color: var(--text-2);"><li>{e}</li><li>{e,(12)}, {e,(13)}, {e,(23)} — three order-2</li><li>A₃ = {e,(123),(132)} — order 3</li><li>S₃ itself</li></ul><p><strong>Not every divisor gives a subgroup in general!</strong></p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">❌ Non-example: {0,1,2} in ℤ₅</span></div><div class="example-body"><p>2+2 = 4 ∉ {0,1,2} — closure fails. Also 3 doesn't divide 5 (Lagrange fails).</p><div class="non-example">✗ Not a subgroup.</div></div></div>
+  <h3><span class="num">3</span> Interactive Subgroup Finder + Lattice Visualizer</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Select a group (8 options)</label><select id="subgroupSelect">
+        <option value="Z6">ℤ₆ (order 6)</option>
+        <option value="Z8">ℤ₈ (order 8)</option>
+        <option value="Z12">ℤ₁₂ (order 12)</option>
+        <option value="Z4">ℤ₄ (order 4)</option>
+        <option value="V4">V₄ (order 4)</option>
+        <option value="S3">S₃ (order 6)</option>
+        <option value="D4">D₄ (order 8)</option>
+        <option value="D5">D₅ (order 10)</option>
+      </select></div>
+      <button class="btn" id="subgroupBtn">Find Subgroups</button>
+    </div>
+    <div class="result empty" id="subgroupResult">Select a group and click "Find Subgroups".</div>
+    <div id="subgroupListWrap"></div>
+    <div id="cosetWrap"></div>
+    <div id="subgroupViz"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Every divisor gives a subgroup."</strong> — False (A₄ order 12 has no subgroup of order 6).</li><li><strong>"Left and right cosets are always same."</strong> — Only if H is normal.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. |G|=12, could |H|=?</legend><div class="module-mcq-options"><label><input type="radio" name="m3q1" value="0"> 4</label><label><input type="radio" name="m3q1" value="1"> 5</label><label><input type="radio" name="m3q1" value="2"> 6</label></div><p class="module-mcq-feedback" data-explanation="5 does not divide 12, so no order-5 subgroup."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. Cosets of H={0,3} in ℤ₆?</legend><div class="module-mcq-options"><label><input type="radio" name="m3q2" value="0"> 3</label><label><input type="radio" name="m3q2" value="1"> 2</label><label><input type="radio" name="m3q2" value="2"> 6</label></div><p class="module-mcq-feedback" data-explanation="[ℤ₆:H] = 6/2 = 3."></p></fieldset>
+  <div class="module-short"><label>Short: State Lagrange's theorem.</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> If H ≤ G and G is finite, then |H| divides |G|, and [G:H] = |G|/|H| is the number of cosets. This rules out ℤ₁₂ having an order-5 subgroup.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module2')">← Previous</button><button class="btn" onclick="goTo('module4')">Next: Cyclic Groups →</button></div>
+</section>
+
+<!-- MODULE 05: CYCLIC GROUPS -->
+<section class="module" id="module4">
+  <div class="module-header">
+    <h2>Cyclic Groups &amp; Euler's Totient</h2>
+    <p class="module-subtitle">A cyclic group is generated by one element. The number of generators of ℤₙ is φ(n).</p>
+    <div class="module-meta"><span>⏱ 14 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module3')">Subgroups</a>, gcd and prime factorization.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> A cyclic group is one you can "walk around" using one element. Step size coprime to n visits every hour; otherwise you get stuck.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <em>G</em> is <strong>cyclic</strong> if <em>G = ⟨g⟩ = {gⁿ : n ∈ ℤ}</em>.
+    <br><br>
+    <em>φ(n) = |{k : 1 ≤ k ≤ n, gcd(k, n) = 1}|</em>
+    <br><br>
+    • <em>φ(p) = p − 1</em> for prime p<br>
+    • <em>φ(mn) = φ(m)φ(n)</em> when gcd(m,n)=1<br>
+    • <em>φ(pᵏ) = pᵏ⁻¹(p − 1)</em><br>
+    • Order of k in ℤₙ = <em>n / gcd(n, k)</em>
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">ℤ₇ — all nonzero are generators</span></div><div class="example-body"><p>Generators = {1,2,3,4,5,6}. φ(7) = 6.</p><p>3 generates: 3,6,2,5,1,4,0 ✓</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">ℤ₁₂ — only 4 generators</span></div><div class="example-body"><p>Generators = {1,5,7,11}. φ(12) = φ(4)φ(3) = 2·2 = 4.</p><p>Non-generators: 2,3,4,6 (give proper subgroups).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">ℤ₂₀ — φ(20) = 8</span></div><div class="example-body"><p>Generators = {1,3,7,9,11,13,17,19}.</p><p>7 generates additively: 7,14,1,8,15,2,9,16,3,10,17,4,11,18,5,12,19,6,13,0 — all 20.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">❌ V₄ is not cyclic</span></div><div class="example-body"><p>All non-identity elements have order 2. No single element generates all 4.</p><div class="non-example">✗ Not cyclic (though abelian).</div></div></div>
+  <h3><span class="num">3</span> Interactive φ(n) Explorer + Chart</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>n (1–200)</label><input id="phiN" type="number" min="1" max="200" value="20"></div>
+      <button class="btn" id="phiBtn">Compute φ(n)</button>
+    </div>
+    <div class="result empty" id="phiResult">Enter n and click "Compute".</div>
+    <div class="chart-wrap" id="phiChart"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Every group is cyclic."</strong> — False. V₄, S₃ are not.</li><li><strong>"Every abelian is cyclic."</strong> — False. V₄ is abelian but not cyclic.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="0"><legend>1. Generator of ℤ₂₀?</legend><div class="module-mcq-options"><label><input type="radio" name="m4q1" value="0"> 7</label><label><input type="radio" name="m4q1" value="1"> 4</label><label><input type="radio" name="m4q1" value="2"> 10</label></div><p class="module-mcq-feedback" data-explanation="gcd(7,20)=1."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="1"><legend>2. φ(20)?</legend><div class="module-mcq-options"><label><input type="radio" name="m4q2" value="0"> 6</label><label><input type="radio" name="m4q2" value="1"> 8</label><label><input type="radio" name="m4q2" value="2"> 10</label></div><p class="module-mcq-feedback" data-explanation="φ(20) = φ(4)·φ(5) = 2·4 = 8."></p></fieldset>
+  <div class="module-short"><label>Short: What does φ(n) count?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> φ(n) counts integers 1 ≤ k ≤ n with gcd(k,n)=1. These are exactly the generators of ℤₙ (additive). For ℤ₁₂, φ(12)=4 generators: {1,5,7,11}.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module3')">← Previous</button><button class="btn" onclick="goTo('module5')">Next: Abelian Groups →</button></div>
+</section>
+
+<!-- MODULE 06: FINITE ABELIAN GROUPS -->
+<section class="module" id="module5">
+  <div class="module-header">
+    <h2>Finite Abelian Groups</h2>
+    <p class="module-subtitle">The fundamental theorem classifies every finite abelian group. The partition function P(n) counts the classes.</p>
+    <div class="module-meta"><span>⏱ 15 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module4')">Cyclic groups</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Every finite abelian group is built from cyclic prime-power blocks — like LEGO. The number of ways to assemble them is the partition function P(n).</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <strong>Fundamental Theorem.</strong> Every finite abelian group is
+    <br><br>
+    <em>G ≅ ℤ<sub>p₁<sup>k₁</sup></sub> × ℤ<sub>p₂<sup>k₂</sup></sub> × … × ℤ<sub>pₘ<sup>kₘ</sup></sub></em>
+    <br><br>
+    For <em>n = p₁<sup>a₁</sup>…pₘ<sup>aₘ</sup></em>, the number of classes is <em>P(a₁) · … · P(aₘ)</em>.
+    <br><br>
+    P(0)=1, P(1)=1, P(2)=2, P(3)=3, P(4)=5, P(5)=7, P(6)=11, …
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">n = 12 → 2 classes</span></div><div class="example-body"><p>12 = 2²·3. P(2)·P(1) = 2·1 = 2 classes.</p><p>ℤ₁₂ and ℤ₂ × ℤ₆ (or ℤ₂ × ℤ₂ × ℤ₃).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">n = 72 → 6 classes</span></div><div class="example-body"><p>72 = 2³·3². P(3)·P(2) = 3·2 = 6 classes.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">n = 16 → 5 classes</span></div><div class="example-body"><p>16 = 2⁴. P(4) = 5.</p><p>Classes: ℤ₁₆, ℤ₂×ℤ₈, ℤ₄×ℤ₄, ℤ₂×ℤ₂×ℤ₄, ℤ₂×ℤ₂×ℤ₂×ℤ₂.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">n = p → 1 class</span></div><div class="example-body"><p>Prime-order groups are all cyclic. P(1) = 1.</p></div></div>
+  <h3><span class="num">3</span> Interactive Class Enumerator + Chart</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>n (1–500)</label><input id="abelianN" type="number" min="1" max="500" value="72"></div>
+      <button class="btn" id="abelianBtn">Enumerate</button>
+    </div>
+    <div class="result empty" id="abelianResult">Enter an order and click "Enumerate".</div>
+    <div class="chart-wrap" id="abelianChart"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Same order ⇒ isomorphic."</strong> — False. ℤ₄ and V₄ both order 4, not isomorphic.</li><li><strong>"Groups are cyclic."</strong> — No, they're direct products of cyclic groups.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. Abelian groups of order 72?</legend><div class="module-mcq-options"><label><input type="radio" name="m5q1" value="0"> 3</label><label><input type="radio" name="m5q1" value="1"> 6</label><label><input type="radio" name="m5q1" value="2"> 9</label></div><p class="module-mcq-feedback" data-explanation="72=2³·3², P(3)·P(2)=3·2=6."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. Order 16 classes?</legend><div class="module-mcq-options"><label><input type="radio" name="m5q2" value="0"> 5</label><label><input type="radio" name="m5q2" value="1"> 4</label><label><input type="radio" name="m5q2" value="2"> 6</label></div><p class="module-mcq-feedback" data-explanation="16=2⁴, P(4)=5."></p></fieldset>
+  <div class="module-short"><label>Short: Why does P(n) appear?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> Each abelian group decomposes into cyclic p-power blocks. For each prime p^a, choosing the block structure = partitioning a. So P(a) choices for that prime, and multiply across primes for total.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module4')">← Previous</button><button class="btn" onclick="goTo('module6')">Next: Permutation Groups →</button></div>
+</section>
+
+<!-- MODULE 07: PERMUTATION GROUPS -->
+<section class="module" id="module6">
+  <div class="module-header">
+    <h2>Permutation Groups Sₙ</h2>
+    <p class="module-subtitle">Every permutation decomposes uniquely into disjoint cycles. Order = LCM of cycle lengths.</p>
+    <div class="module-meta"><span>⏱ 15 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module5')">Abelian groups</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Sₙ is all rearrangements of n objects. Each shuffle splits into cycles. Order = how many times to repeat to return to start.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    Sₙ = all bijections <em>σ : {1,…,n} → {1,…,n}</em>. <em>|Sₙ| = n!</em>.
+    <br><br>
+    Unique decomposition into disjoint cycles. If lengths are <em>ℓ₁, …, ℓᵣ</em>:
+    <br><br>
+    <em>ord(σ) = lcm(ℓ₁, …, ℓᵣ)</em>
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">S₃ elements</span></div><div class="example-body"><p>e (order 1), (12),(13),(23) (order 2), (123),(132) (order 3).</p><p>Non-abelian: (12)(13) = (132) ≠ (123) = (13)(12).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">σ = (1 2 3)(4 5)</span></div><div class="example-body"><p>Cycle type (3)(2)(1). Order = lcm(3,2,1) = 6.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">(1 2)(3 4)</span></div><div class="example-body"><p>Order = lcm(2,2) = 2, not 4 (that would be sum).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">(1 2 3 4 5)</span></div><div class="example-body"><p>Order = 5 (prime). Rotations (1 2 3 4 5) = (2 3 4 5 1), etc.</p></div></div>
+  <h3><span class="num">3</span> Interactive Cycle Decomposer + Graph Visualizer</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Permutation of {1…8} (comma-separated)</label><input id="permInput" type="text" placeholder="2,1,4,3,5" value="2,1,4,3,5"></div>
+      <button class="btn" id="permBtn">Decompose</button>
+    </div>
+    <div class="result empty" id="permResult">Enter permutation and click "Decompose".</div>
+    <div id="permGraph"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Order = sum of lengths."</strong> — No, LCM. (1 2)(3 4) has order 2, not 4.</li><li><strong>Composition order:</strong> In (1 2)(1 3), apply rightmost first.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. Order of (1 2 3)(4 5)?</legend><div class="module-mcq-options"><label><input type="radio" name="m6q1" value="0"> 5</label><label><input type="radio" name="m6q1" value="1"> 6</label><label><input type="radio" name="m6q1" value="2"> 30</label></div><p class="module-mcq-feedback" data-explanation="lcm(3,2)=6."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. Order of (1 2)(3 4)(5 6)?</legend><div class="module-mcq-options"><label><input type="radio" name="m6q2" value="0"> 2</label><label><input type="radio" name="m6q2" value="1"> 6</label><label><input type="radio" name="m6q2" value="2"> 3</label></div><p class="module-mcq-feedback" data-explanation="lcm(2,2,2)=2."></p></fieldset>
+  <div class="module-short"><label>Short: Why is order the LCM of cycle lengths?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> Applying σ^k returns every element iff k is divisible by each cycle length. The smallest such k is lcm of the lengths. Example: (1 2 3)(4 5) has order lcm(3,2)=6.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module5')">← Previous</button><button class="btn" onclick="goTo('module7')">Next: Parity →</button></div>
+</section>
+
+<!-- MODULE 08: PARITY -->
+<section class="module" id="module7">
+  <div class="module-header">
+    <h2>Parity &amp; Alternating Group Aₙ</h2>
+    <p class="module-subtitle">Every permutation is even or odd. Even ones form Aₙ, index 2 in Sₙ.</p>
+    <div class="module-meta"><span>⏱ 13 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module6')">Permutation groups</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Every permutation is "even" (2 swaps) or "odd" (1 swap). Aₙ is exactly the even ones — half of Sₙ.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    For σ with c disjoint cycles: <em>sgn(σ) = (−1)<sup>n−c</sup></em>.
+    <br><br>
+    Aₙ = kernel of sgn = even permutations. <em>|Aₙ| = n!/2</em>.
+    <br><br>
+    • Transposition = odd<br>
+    • 3-cycle = even<br>
+    • k-cycle sign = (−1)<sup>k−1</sup><br>
+    • A₅ is the smallest non-abelian simple group.
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">(1 2) — odd</span></div><div class="example-body"><p>c = n−1 cycles. sgn = (−1)¹ = −1 ⇒ odd.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">(1 2 3) — even</span></div><div class="example-body"><p>sgn = (−1)² = +1 ⇒ even. Decomposition: (1 2 3) = (1 2)(2 3).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">(1 2 3 4) — odd</span></div><div class="example-body"><p>sgn = (−1)³ = −1. (1 2 3 4) = (1 2)(2 3)(3 4).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">A₅ — smallest simple non-abelian</span></div><div class="example-body"><p>|A₅| = 60. Element orders: 1, 2, 3, 5. No order-4 (4-cycle is odd).</p><p>Why simple: no proper non-trivial normal subgroups — makes quintic unsolvable.</p></div></div>
+  <h3><span class="num">3</span> Interactive Parity Checker + Pie Chart</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Permutation of {1…5}</label><input id="parityInput" type="text" value="2,3,1,5,4" placeholder="2,3,1,5,4"></div>
+      <button class="btn" id="parityBtn">Check Parity</button>
+    </div>
+    <div class="result empty" id="parityResult">Enter permutation and click "Check".</div>
+    <div class="chart-wrap" id="parityChart"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"All 3-cycles are odd."</strong> — No, they're even.</li><li><strong>"Aₙ normal because subgroup."</strong> — Only because it's kernel of sign.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. Transposition parity?</legend><div class="module-mcq-options"><label><input type="radio" name="m7q1" value="0"> Even</label><label><input type="radio" name="m7q1" value="1"> Odd</label><label><input type="radio" name="m7q1" value="2"> Neither</label></div><p class="module-mcq-feedback" data-explanation="One swap = odd."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. |A₅|?</legend><div class="module-mcq-options"><label><input type="radio" name="m7q2" value="0"> 60</label><label><input type="radio" name="m7q2" value="1"> 120</label><label><input type="radio" name="m7q2" value="2"> 24</label></div><p class="module-mcq-feedback" data-explanation="|A₅| = 120/2 = 60."></p></fieldset>
+  <div class="module-short"><label>Short: Why does A₅ matter?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> A₅ is simple non-abelian, so it's not solvable. Galois theory then shows quintic equations have no general radical solution (Abel–Ruffini).</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module6')">← Previous</button><button class="btn" onclick="goTo('module8')">Next: Dihedral →</button></div>
+</section>
+
+<!-- MODULE 09: DIHEDRAL -->
+<section class="module" id="module8">
+  <div class="module-header">
+    <h2>Dihedral Groups Dₙ</h2>
+    <p class="module-subtitle">Symmetry group of regular n-gon: n rotations + n reflections, order 2n.</p>
+    <div class="module-meta"><span>⏱ 15 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module1')">Group axioms</a>, <a onclick="goTo('module4')">cyclic groups</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Dₙ is all ways to move an n-gon so it looks identical. A square has 4 rotations + 4 reflections = 8 symmetries.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <em>Dₙ = ⟨r, s | rⁿ = s² = e, srs = r⁻¹⟩</em>, order <em>2n</em>.
+    <br><br>
+    Elements: <em>r<sup>k</sup></em> (rotations) and <em>s r<sup>k</sup></em> (reflections).
+    <br><br>
+    • <em>ord(r<sup>k</sup>) = n/gcd(n,k)</em><br>
+    • Every reflection has order 2<br>
+    • Non-abelian for n ≥ 3
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">D₃ ≅ S₃, order 6</span></div><div class="example-body"><p>e, r, r² (orders 1,3,3); s, sr, sr² (all order 2).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">D₄ — square, order 8</span></div><div class="example-body"><p>4 rotations (e, r, r², r³) + 4 reflections (s, sr, sr², sr³).</p><p>Distribution: 1× order-1, 5× order-2, 2× order-4.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">D₆ — hexagon, order 12</span></div><div class="example-body"><p>Rotations: 1,6,3,2,3,6. Reflections: all 2.</p><p><strong>7 elements of order 2:</strong> 6 reflections + r³ (180°).</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">D₅ — odd n, order 10</span></div><div class="example-body"><p>Rotations: 1,5,5,5,5. Reflections: 5 all order 2.</p><p><strong>Only 5 order-2 elements</strong> (no 180° rotation because 5 is odd).</p></div></div>
+  <h3><span class="num">3</span> Interactive Dₙ Analyzer + Polygon + Histogram</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>n (3–12)</label><input id="dihN" type="number" min="3" max="12" value="4"></div>
+      <button class="btn" id="dihBtn">Analyse Dₙ</button>
+    </div>
+    <div class="result empty" id="dihResult">Choose n and click "Analyse".</div>
+    <div class="chart-wrap" id="dihGraph"></div>
+    <div class="chart-wrap" id="dihHist"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Dₙ has n elements."</strong> — No, 2n.</li><li><strong>"All reflections have different orders."</strong> — All are order 2.</li><li><strong>"D₃ ≅ ℤ₆."</strong> — False, D₃ ≅ S₃ non-abelian.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. |D₆|?</legend><div class="module-mcq-options"><label><input type="radio" name="m8q1" value="0"> 6</label><label><input type="radio" name="m8q1" value="1"> 12</label><label><input type="radio" name="m8q1" value="2"> 36</label></div><p class="module-mcq-feedback" data-explanation="2n = 12."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="2"><legend>2. Order-2 elements in D₆?</legend><div class="module-mcq-options"><label><input type="radio" name="m8q2" value="0"> 6</label><label><input type="radio" name="m8q2" value="1"> 8</label><label><input type="radio" name="m8q2" value="2"> 7</label></div><p class="module-mcq-feedback" data-explanation="6 reflections + 1 rotation r³ = 7."></p></fieldset>
+  <div class="module-short"><label>Short: Why n+1 elements of order 2 for even n?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> All n reflections have order 2. Rotations have order n/gcd(n,k); for this to equal 2, need gcd(n,k)=n/2, requiring n even. That gives one rotation r^(n/2). So n+1 for even n, only n for odd.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module7')">← Previous</button><button class="btn" onclick="goTo('module9')">Next: Center →</button></div>
+</section>
+
+<!-- MODULE 10: CENTER & NORMAL -->
+<section class="module" id="module9">
+  <div class="module-header">
+    <h2>Center &amp; Normal Subgroups</h2>
+    <p class="module-subtitle">Center = elements commuting with everyone. Normal = left cosets = right cosets.</p>
+    <div class="module-meta"><span>⏱ 13 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module3')">Subgroups and cosets</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> Center = "peaceful" elements that commute with all. Normal subgroup = same from left and right — you can quotient by it.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <em>Z(G) = {g ∈ G : gx = xg for all x ∈ G}</em> — always a normal abelian subgroup. G abelian iff Z(G)=G.
+    <br><br>
+    <strong>Normal:</strong> <em>N ◁ G</em> if <em>gNg⁻¹ = N</em> for all g (equivalently gN=Ng).
+    <br><br>
+    • Z(Dₙ) = {e} if n odd<br>
+    • Z(Dₙ) = {e, r<sup>n/2</sup>} if n even
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">Z(D₄) = {e, r²}</span></div><div class="example-body"><p>r² commutes with r and s. r doesn't commute with s.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">Z(D₅) = {e}</span></div><div class="example-body"><p>Odd n, so no r^(n/2). Only identity is central.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">Z(S₃) = {e}</span></div><div class="example-body"><p>(12) doesn't commute with (13). Every non-identity fails.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">Normal subgroups of S₃</span></div><div class="example-body"><p>{e}, A₃={e,(123),(132)}, S₃ are normal.</p><p>{e,(12)} etc. are NOT normal (conjugate (12) by (13) gives (23)).</p></div></div>
+  <h3><span class="num">3</span> Interactive Center + Normal Finder + Visualizer</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Select a group (10 options)</label><select id="centerSelect">
+        <option value="Z6">ℤ₆ (abelian)</option>
+        <option value="Z8">ℤ₈ (abelian)</option>
+        <option value="V4">V₄ (abelian)</option>
+        <option value="S3">S₃ (non-abelian)</option>
+        <option value="D3">D₃ (≅ S₃)</option>
+        <option value="D4">D₄ (order 8)</option>
+        <option value="D5">D₅ (order 10)</option>
+        <option value="D6">D₆ (order 12)</option>
+        <option value="Z12">ℤ₁₂ (abelian)</option>
+        <option value="Z4">ℤ₄</option>
+      </select></div>
+      <button class="btn" id="centerBtn">Find Center</button>
+    </div>
+    <div class="result empty" id="centerResult">Select a group and click "Find Center".</div>
+    <div id="centerListWrap"></div>
+    <div id="normalListWrap"></div>
+    <div id="centerViz"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Center = all commuting pairs."</strong> — Must commute with everyone.</li><li><strong>"Every subgroup is normal."</strong> — False, S₃'s order-2 subgroups aren't.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="0"><legend>1. Z(G) contains?</legend><div class="module-mcq-options"><label><input type="radio" name="m9q1" value="0"> Elements commuting with all</label><label><input type="radio" name="m9q1" value="1"> All generators</label><label><input type="radio" name="m9q1" value="2"> Prime-order elements</label></div><p class="module-mcq-feedback" data-explanation="Z(G)={z: zg=gz ∀g}."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="1"><legend>2. Z(Dₙ) for odd n?</legend><div class="module-mcq-options"><label><input type="radio" name="m9q2" value="0"> All of Dₙ</label><label><input type="radio" name="m9q2" value="1"> {e} only</label><label><input type="radio" name="m9q2" value="2"> Order 2</label></div><p class="module-mcq-feedback" data-explanation="For odd n, Z(Dₙ)={e}."></p></fieldset>
+  <div class="module-short"><label>Short: Center vs centralizer?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> C_G(a) = elements commuting with a specific a. Z(G) = elements commuting with ALL elements. So Z(G) = ⋂_a C_G(a), making Z(G) ⊆ C_G(a).</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module8')">← Previous</button><button class="btn" onclick="goTo('module10')">Next: Homomorphisms →</button></div>
+</section>
+
+<!-- MODULE 11: HOMOMORPHISMS -->
+<section class="module" id="module10">
+  <div class="module-header">
+    <h2>Homomorphisms &amp; Isomorphisms</h2>
+    <p class="module-subtitle">A homomorphism preserves structure. An isomorphism is bijective — the strongest "same structure".</p>
+    <div class="module-meta"><span>⏱ 14 min read</span><span>📊 4 examples</span><span>🎯 2 MCQs</span></div>
+  </div>
+  <div class="box prereq-box"><span class="box-icon">📌</span><div><strong>Before:</strong> <a onclick="goTo('module9')">Center &amp; normal subgroups</a>.</div></div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Intuition:</strong> A homomorphism is a structure-preserving translation. Isomorphism = perfect translation, so groups are essentially the same.</div></div>
+  <h3><span class="num">1</span> Formal Definition</h3>
+  <div class="math-block">
+    <strong>Homomorphism</strong> <em>φ : G → H</em>: <em>φ(ab) = φ(a)φ(b)</em>.
+    <br><br>
+    <em>ker(φ) = {g : φ(g) = e_H}</em>, <em>im(φ) = {φ(g)}</em>.
+    <br><br>
+    • ker(φ) always normal.<br>
+    • φ injective ⇔ ker(φ) = {e}.<br>
+    • Bijective homomorphism = <strong>isomorphism</strong>.
+    <br><br>
+    <strong>First Isomorphism Theorem:</strong> <em>G / ker(φ) ≅ im(φ)</em>.
+  </div>
+  <h3><span class="num">2</span> Worked Examples</h3>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 1</span><span class="example-title">φ: ℤ → ℤₙ, φ(k)=k mod n</span></div><div class="example-body"><p>ker = nℤ, im = ℤₙ. First Iso: ℤ/nℤ ≅ ℤₙ.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 2</span><span class="example-title">sgn: Sₙ → {±1}</span></div><div class="example-body"><p>ker = Aₙ, im = {±1}. Sₙ/Aₙ ≅ ℤ₂.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 3</span><span class="example-title">ℤ₆ ≅ ℤ₂×ℤ₃ (CRT)</span></div><div class="example-body"><p>Element (1,1) has order lcm(2,3)=6, so generates the product.</p></div></div>
+  <div class="example-card"><div class="example-header"><span class="example-badge">Example 4</span><span class="example-title">ℤ₄ ≇ V₄</span></div><div class="example-body"><p>ℤ₄ has order-4 element; V₄ doesn't. Same order, not isomorphic.</p></div></div>
+  <h3><span class="num">3</span> Interactive Isomorphism Checker</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Group 1</label><select id="isoG1">
+        <option value="Z4">ℤ₄</option>
+        <option value="V4">V₄</option>
+        <option value="Z6">ℤ₆</option>
+        <option value="S3">S₃</option>
+        <option value="D3">D₃</option>
+        <option value="Z2">ℤ₂</option>
+        <option value="Z3">ℤ₃</option>
+        <option value="Z8">ℤ₈</option>
+        <option value="D4">D₄</option>
+      </select></div>
+      <div class="control"><label>Group 2</label><select id="isoG2">
+        <option value="Z4">ℤ₄</option>
+        <option value="V4">V₄</option>
+        <option value="Z6">ℤ₆</option>
+        <option value="S3">S₃</option>
+        <option value="D3">D₃</option>
+        <option value="Z2">ℤ₂</option>
+        <option value="Z3">ℤ₃</option>
+        <option value="Z8">ℤ₈</option>
+        <option value="D4">D₄</option>
+      </select></div>
+      <button class="btn" id="isoBtn">Check Isomorphism</button>
+    </div>
+    <div class="result empty" id="isoResult">Select two groups and click "Check".</div>
+    <div id="isoDetail"></div>
+  </div>
+  <h3><span class="num">4</span> Common Mistakes</h3>
+  <div class="box mistakes-box"><span class="box-icon">⚠️</span><div><strong>Watch out for:</strong><ul><li><strong>"Same order ⇒ isomorphic."</strong> — False, ℤ₄ ≇ V₄.</li><li><strong>"Every homomorphism injective."</strong> — Only if kernel = {e}.</li></ul></div></div>
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. Homomorphism preserves?</legend><div class="module-mcq-options"><label><input type="radio" name="m10q1" value="0"> Element order</label><label><input type="radio" name="m10q1" value="1"> Operation: φ(ab)=φ(a)φ(b)</label><label><input type="radio" name="m10q1" value="2"> Cayley table</label></div><p class="module-mcq-feedback" data-explanation="This is the defining property."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. ℤ₄ ≅ V₄?</legend><div class="module-mcq-options"><label><input type="radio" name="m10q2" value="0"> No — ℤ₄ has order-4 element</label><label><input type="radio" name="m10q2" value="1"> Yes</label><label><input type="radio" name="m10q2" value="2"> Only if relabeled</label></div><p class="module-mcq-feedback" data-explanation="V₄ has no element of order 4."></p></fieldset>
+  <div class="module-short"><label>Short: First Isomorphism Theorem?</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> For φ: G→H, G/ker(φ) ≅ im(φ). Example: sgn: Sₙ→{±1} has kernel Aₙ, so Sₙ/Aₙ ≅ ℤ₂.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module9')">← Previous</button><button class="btn" onclick="goTo('module11')">Next: Industry →</button></div>
+</section>
+
+<!-- MODULE 12: INDUSTRY -->
+<section class="module" id="module11">
+  <div class="module-header">
+    <h2>Industry &amp; Real World Applications</h2>
+    <p class="module-subtitle">RSA cryptography, robotic symmetry, molecular chemistry, error-correcting codes — four case studies with interactive visualizations.</p>
+    <div class="module-meta"><span>⏱ 25 min read</span><span>📊 4 case studies</span><span>🎨 4 interactive models</span></div>
+  </div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>Why this module matters:</strong> Every HTTPS connection, satellite broadcast, and QR scan relies on group theory. Here we build interactive models of four core industrial applications.</div></div>
+
+  <h3><span class="num">1</span> RSA Cryptography</h3>
+  <div class="card">
+    <p style="font-size:14.5px; line-height:1.75; color: var(--text-2); margin-bottom:14px;"><strong style="color:var(--text);">The Problem:</strong> When you shop online, your card number travels across the internet. How does it stay secret? RSA relies on the asymmetry that multiplying two primes is easy, but factoring their product is hard. The security rests on the group structure of (ℤ/nℤ)*.</p>
+    <div class="control-row">
+      <div class="control"><label>Prime p</label><select id="rsaP"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="11">11</option><option value="13">13</option><option value="17">17</option></select></div>
+      <div class="control"><label>Prime q</label><select id="rsaQ"><option value="3">3</option><option value="5">5</option><option value="7" selected>7</option><option value="11">11</option><option value="13">13</option><option value="17">17</option></select></div>
+      <div class="control"><label>Message m</label><input id="rsaM" type="number" min="1" max="300" value="12"></div>
+      <button class="btn" id="rsaBtn">Encrypt &amp; Decrypt</button>
+    </div>
+    <div class="result empty" id="rsaResult">Pick primes and message, then click "Encrypt".</div>
+    <div id="rsaSteps"></div>
+  </div>
+
+  <h3><span class="num">2</span> Robotics — Dihedral Symmetry</h3>
+  <div class="card">
+    <p style="font-size:14.5px; line-height:1.75; color: var(--text-2); margin-bottom:14px;"><strong style="color:var(--text);">The Problem:</strong> A robotic arm picks up square parts. How many orientations can a square have? What's the shortest sequence of rotations/flips to reach any target? The answer lies in D₄.</p>
+    <div class="control-row">
+      <div class="control"><label>Start orientation</label><select id="robStart">
+        <option value="0">e (identity)</option><option value="1">r (90°)</option><option value="2">r² (180°)</option><option value="3">r³ (270°)</option><option value="4">s (flip)</option><option value="5">sr</option><option value="6">sr²</option><option value="7">sr³</option>
+      </select></div>
+      <div class="control"><label>Target orientation</label><select id="robTarget">
+        <option value="0">e</option><option value="1">r</option><option value="2">r²</option><option value="3">r³</option><option value="4">s</option><option value="5">sr</option><option value="6">sr²</option><option value="7" selected>sr²</option>
+      </select></div>
+      <button class="btn" id="robBtn">Find Path</button>
+    </div>
+    <div class="result empty" id="robResult">Pick orientations and click "Find Path".</div>
+    <div id="robViz"></div>
+  </div>
+
+  <h3><span class="num">3</span> Chemistry — NH₃ Molecular Symmetry</h3>
+  <div class="card">
+    <p style="font-size:14.5px; line-height:1.75; color: var(--text-2); margin-bottom:14px;"><strong style="color:var(--text);">The Problem:</strong> Ammonia (NH₃) has pyramidal shape. Its symmetry determines which vibrational modes are IR-active — chemists predict spectra without experiments using group theory.</p>
+    <div class="control-row">
+      <div class="control"><label>Symmetry operation</label><select id="chemOp">
+        <option value="e">e — identity</option>
+        <option value="r">r — rotate 120°</option>
+        <option value="r2">r² — rotate 240°</option>
+        <option value="s">s — reflect (vertical)</option>
+        <option value="sr">sr</option>
+        <option value="sr2">sr²</option>
+      </select></div>
+      <button class="btn" id="chemBtn">Apply to Molecule</button>
+    </div>
+    <div id="chemViz"></div>
+    <div class="result" style="margin-top:16px;"><strong>Vibrational analysis:</strong> D₃ (order 6) has irreps A₁, A₂, E. NH₃'s 6 vibrational modes split as 2A₁ + 2E. A₁ and E are IR-active → 4 IR peaks.</div>
+  </div>
+
+  <h3><span class="num">4</span> Coding Theory — Hamming(7,4)</h3>
+  <div class="card">
+    <p style="font-size:14.5px; line-height:1.75; color: var(--text-2); margin-bottom:14px;"><strong style="color:var(--text);">The Problem:</strong> When bits travel over noisy channels, they can flip. Hamming codes use GF(2)ⁿ as a group under XOR to detect and correct errors. Hamming(7,4) takes 4 data bits, adds 3 parity bits, and can correct any single-bit error.</p>
+    <div class="control-row">
+      <div class="control"><label>Data bits (4)</label><input id="hamData" type="text" value="1011" maxlength="4" style="font-family: var(--font-mono); letter-spacing: 4px; text-align: center;"></div>
+      <button class="btn" id="hamBtn">Encode &amp; Test Error</button>
+    </div>
+    <div class="result empty" id="hamResult">Enter 4 bits and click "Encode".</div>
+    <div id="hamViz"></div>
+  </div>
+
+  <h3><span class="num">5</span> Practice</h3>
+  <fieldset class="module-mcq" data-correct="1"><legend>1. RSA security relies on?</legend><div class="module-mcq-options"><label><input type="radio" name="m11q1" value="0"> Adding large numbers</label><label><input type="radio" name="m11q1" value="1"> Factoring product of two primes</label><label><input type="radio" name="m11q1" value="2"> Matrix multiplication</label></div><p class="module-mcq-feedback" data-explanation="RSA is secure because factoring n=pq is hard for large primes."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="0"><legend>2. Symmetry group of square?</legend><div class="module-mcq-options"><label><input type="radio" name="m11q2" value="0"> D₄ (order 8)</label><label><input type="radio" name="m11q2" value="1"> ℤ₄</label><label><input type="radio" name="m11q2" value="2"> S₄</label></div><p class="module-mcq-feedback" data-explanation="D₄: 4 rotations + 4 reflections = 8."></p></fieldset>
+  <fieldset class="module-mcq" data-correct="2"><legend>3. Hamming(7,4) encodes?</legend><div class="module-mcq-options"><label><input type="radio" name="m11q3" value="0"> 7→4</label><label><input type="radio" name="m11q3" value="1"> 4→4</label><label><input type="radio" name="m11q3" value="2"> 4→7 (3 parity bits)</label></div><p class="module-mcq-feedback" data-explanation="4 data bits + 3 parity bits = 7-bit codeword."></p></fieldset>
+  <div class="module-short"><label>Short: Explain the group structure in RSA.</label><textarea rows="3"></textarea><button class="btn secondary module-answer-toggle" type="button">Show model answer</button><p class="module-model-answer"><strong>Model answer:</strong> RSA uses (ℤ/nℤ)* with n = pq, an abelian group of order φ(n) = (p−1)(q−1). Encryption c=m^e, decryption m=c^d where ed≡1 mod φ(n). Euler's theorem guarantees m^φ(n)≡1, so m^(ed)≡m. Security rests on factoring n being hard.</p></div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module10')">← Previous</button><button class="btn" onclick="goTo('module12')">Next: Modelling Lab →</button></div>
+</section>
+
+<!-- MODULE 13: MODELLING LAB -->
+<section class="module" id="module12">
+  <div class="module-header">
+    <h2>Mathematical Modelling Lab</h2>
+    <p class="module-subtitle">Build your own group model: identify the structure, run computations, interpret results.</p>
+    <div class="module-meta"><span>⏱ 20 min read</span><span>🎨 4 guided models</span></div>
+  </div>
+  <div class="box intuition-box"><span class="box-icon">💡</span><div><strong>The Framework:</strong> Mathematical modelling has 4 steps: (1) Identify real system, (2) Find group structure, (3) Compute properties, (4) Interpret back. Below are 4 guided models where you follow the steps interactively.</div></div>
+
+  <h3><span class="num">1</span> Model 1: Clock Arithmetic → ℤ₁₂</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Start hour (0–11)</label><input id="clockStart" type="number" min="0" max="11" value="3"></div>
+      <div class="control"><label>Add hours</label><input id="clockAdd" type="number" min="0" max="100" value="8"></div>
+      <button class="btn" id="clockBtn">Compute</button>
+    </div>
+    <div class="result empty" id="clockResult">Enter hours and click "Compute".</div>
+    <div id="clockViz"></div>
+  </div>
+
+  <h3><span class="num">2</span> Model 2: Gear Ratios → Cyclic Groups</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Gear 1 teeth</label><input id="gear1" type="number" min="3" max="20" value="6"></div>
+      <div class="control"><label>Gear 2 teeth</label><input id="gear2" type="number" min="3" max="20" value="8"></div>
+      <button class="btn" id="gearBtn">Analyse</button>
+    </div>
+    <div class="result empty" id="gearResult">Enter gear teeth and click "Analyse".</div>
+    <div class="chart-wrap" id="gearViz"></div>
+  </div>
+
+  <h3><span class="num">3</span> Model 3: Music Chords → ℤ₁₂</h3>
+  <div class="card">
+    <div class="control-row">
+      <div class="control"><label>Root note (0=C, 1=C#, …, 11=B)</label><input id="musicRoot" type="number" min="0" max="11" value="0"></div>
+      <div class="control"><label>Chord type</label><select id="musicType">
+        <option value="major">Major (0,4,7)</option>
+        <option value="minor">Minor (0,3,7)</option>
+        <option value="dim">Diminished (0,3,6)</option>
+        <option value="aug">Augmented (0,4,8)</option>
+      </select></div>
+      <button class="btn" id="musicBtn">Show Chord</button>
+    </div>
+    <div class="result empty" id="musicResult">Select root and chord type.</div>
+    <div id="musicViz"></div>
+  </div>
+
+  <h3><span class="num">4</span> Model 4: Rubik-style Permutations → Sₙ</h3>
+  <div class="card">
+    <p style="font-size:14.5px; color: var(--text-2); margin-bottom:14px;">Apply a sequence of rotations to a 4-element array. Each move is a permutation in S₄. The <strong>order</strong> of the move sequence = lcm of cycle lengths.</p>
+    <div class="control-row">
+      <div class="control"><label>Initial array</label><input id="rubikInit" type="text" value="1,2,3,4"></div>
+      <div class="control"><label>Move (comma-separated permutation)</label><input id="rubikMove" type="text" value="2,1,4,3"></div>
+      <button class="btn" id="rubikBtn">Analyse</button>
+    </div>
+    <div class="result empty" id="rubikResult">Click "Analyse".</div>
+    <div id="rubikViz"></div>
+  </div>
+
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module11')">← Previous</button><button class="btn" onclick="goTo('module13')">Next: Master Exercises →</button></div>
+</section>
+
+<!-- MODULE 14: MASTER EXERCISES -->
+<section class="module" id="module13">
+  <div class="module-header">
+    <h2>Master Exercises &amp; Assessment</h2>
+    <p class="module-subtitle">10 questions spanning all levels. Submit to see your score and full solutions.</p>
+    <div class="module-meta"><span>⏱ 20 min</span><span>🎯 10 questions</span><span>📊 Live scoring</span></div>
+  </div>
+  <div id="masterQuiz"></div>
+  <div class="control-row" style="margin-top:20px;">
+    <button class="btn" id="submitMaster">Submit &amp; Score</button>
+    <button class="btn secondary" id="resetMaster">Reset</button>
+  </div>
+  <div class="result empty" id="masterScore">Score will appear here after submission.</div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module12')">← Previous</button><button class="btn" onclick="goTo('module14')">Next: Group Explorer →</button></div>
+</section>
+
+<!-- MODULE 15: GROUP EXPLORER -->
+<section class="module" id="module14">
+  <div class="module-header">
+    <h2>Group Explorer — A-to-Z Tool</h2>
+    <p class="module-subtitle">Enter any group and get full information: order, elements, generators, Cayley table, subgroups, center, normal subgroups, and applications.</p>
+    <div class="module-meta"><span>🔧 Tool</span><span>📊 14 groups supported</span></div>
+  </div>
+  <div class="card">
+    <div class="control-row">
+    <div class="control"><label>Group type</label><select id="explorerType">
+  <option value="Zn">ℤₙ (cyclic — any n)</option>
+  <option value="Dn">Dₙ (dihedral — any n)</option>
+  <option value="Sn">Sₙ (symmetric — n ≤ 6)</option>
+  <option value="An">Aₙ (alternating — n ≤ 6)</option>
+  <option value="V4">V₄ (Klein four)</option>
+</select></div>
+<div class="control"><label>n (1–70, or — for V₄)</label><input id="explorerN" type="number" min="1" max="70" value="6"></div>
+<button class="btn" id="explorerBtn">Explore Group</button>
+    </div>
+    <div class="result empty" id="explorerResult">Select a group and click "Explore".</div>
+    <div id="explorerContent"></div>
+  </div>
+  <div class="module-nav"><button class="btn secondary" onclick="goTo('module13')">← Previous</button><span></span></div>
+</section>
+`;
+
+/* ============================================================
+   MODULE 02: AXIOM CHECKER + VISUALIZER
+   ============================================================ */
+const axiomData = {
+  Z4: groups.Z4, Z5: groups.Z5, Z6: groups.Z6, Z8: groups.Z8,
+  V4: groups.V4, S3: groups.S3, D3: groups.D3, D4: groups.D4,
+  Zx: { name: '(ℤ, ×)', elements: [0,1,2,3], op: (a,b) => a*b, identity: 1 },
+  Z3x: { name: '({0,1,2}, × mod 3)', elements: [0,1,2], op: (a,b) => (a*b)%3, identity: 1 }
+};
+
+function checkAxioms(key) {
+  const d = axiomData[key], els = d.elements, op = d.op, id = d.identity;
+  let closure = true;
+  outer1: for (const a of els) for (const b of els) if (!els.includes(op(a,b))) { closure = false; break outer1; }
+  let assoc = true;
+  outer2: for (const a of els) for (const b of els) for (const c of els)
+    if (op(op(a,b),c) !== op(a,op(b,c))) { assoc = false; break outer2; }
+  let identity = els.includes(id);
+  if (identity) for (const a of els) if (op(a,id) !== a || op(id,a) !== a) { identity = false; break; }
+  let inverses = identity;
+  if (inverses) for (const a of els) {
+    let found = false;
+    for (const b of els) if (op(a,b) === id) { found = true; break; }
+    if (!found) { inverses = false; break; }
+  }
+  let comm = true;
+  outer3: for (const a of els) for (const b of els) if (op(a,b) !== op(b,a)) { comm = false; break outer3; }
+  return { closure, assoc, identity, inverses, comm, isGroup: closure && assoc && identity && inverses };
+}
+
+function renderAxiomCheck(key) {
+  const d = axiomData[key], r = checkAxioms(key);
+  const result = document.getElementById('axiomResult');
+  const grid = document.getElementById('axiomGrid');
+  const list = document.getElementById('axiomList');
+  const tableWrap = document.getElementById('axiomTableWrap');
+  const viz = document.getElementById('axiomViz');
+
+  result.className = 'result';
+  result.innerHTML = `<span class="big">${d.name}</span><strong>Order:</strong> ${d.elements.length} &nbsp;·&nbsp; <strong>Verdict:</strong> ${r.isGroup ? 'Group ✓' : 'Not a group ✗'}`;
+
+  const axioms = [
+    { name: 'Closure', pass: r.closure },
+    { name: 'Associativity', pass: r.assoc },
+    { name: 'Identity (e = ' + d.identity + ')', pass: r.identity },
+    { name: 'Inverses', pass: r.inverses },
+    { name: 'Commutativity', pass: r.comm, optional: true }
+  ];
+  list.innerHTML = axioms.map(a =>
+    `<div class="axiom-item ${a.pass ? 'pass' : 'fail'}"><span class="axiom-status">${a.pass ? '✓' : '✗'}</span><span>${a.name}${a.optional ? ' <em style="opacity:0.6;font-size:11px;">(abelian)</em>' : ''}</span></div>`
+  ).join('');
+
+  if (d.elements.length <= 8) {
+    let t = '<div class="table-wrap" style="margin:0;"><table><thead><tr><th>∗</th>';
+    d.elements.forEach(e => t += '<th>' + e + '</th>');
+    t += '</tr></thead><tbody>';
+    d.elements.forEach(a => {
+      t += '<tr><td class="cayley-identity"><strong>' + a + '</strong></td>';
+      d.elements.forEach(b => { t += '<td>' + d.op(a,b) + '</td>'; });
+      t += '</tr>';
+    });
+    t += '</tbody></table></div>';
+    tableWrap.innerHTML = t;
+  } else tableWrap.innerHTML = '<p style="font-size:12px; color:var(--text-3); padding:12px;">Table too large to display here.</p>';
+
+  grid.style.display = 'grid';
+
+  // Visualizer: element order histogram
+  const orderDist = {};
+  for (const e of d.elements) {
+    let o = 1, cur = e;
+    while (d.op(cur, e) !== d.identity && o < 100) { cur = d.op(cur, e); o++; }
+    o = o + 1;
+    if (d.op(e, e) === d.identity) o = 2;
+    else if (e === d.identity) o = 1;
+    orderDist[o] = (orderDist[o] || 0) + 1;
+  }
+  // Recompute more carefully
+  const cleanDist = {};
+  for (const e of d.elements) {
+    let cur = e, k = 1;
+    if (e === d.identity) { cleanDist[1] = (cleanDist[1] || 0) + 1; continue; }
+    while (d.op(cur, e) !== d.identity && k < 100) { cur = d.op(cur, e); k++; }
+    cleanDist[k + 1] = (cleanDist[k + 1] || 0) + 1;
+  }
+  const orders = Object.keys(cleanDist).map(Number).sort((a,b)=>a-b);
+  const maxC = Math.max(...orders.map(o => cleanDist[o]), 1);
+  const W = 400, H = 200, M = { t: 20, r: 20, b: 30, l: 40 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const bw = plotW / orders.length - 8;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + plotH * i / 4;
+    svg += `<line class="grid-line" x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}"/>`;
+    svg += `<text class="axis-text" x="${M.l - 6}" y="${y + 3}" text-anchor="end">${Math.round(maxC * (4 - i) / 4)}</text>`;
+  }
+  svg += `<line class="axis-line" x1="${M.l}" y1="${H - M.b}" x2="${W - M.r}" y2="${H - M.b}"/>`;
+  svg += `<line class="axis-line" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H - M.b}"/>`;
+  orders.forEach((o, i) => {
+    const x = M.l + i * (bw + 8) + 4;
+    const h = (cleanDist[o] / maxC) * plotH;
+    const y = H - M.b - h;
+    svg += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="3"/>`;
+    svg += `<text class="axis-text" x="${x + bw / 2}" y="${H - M.b + 14}" text-anchor="middle">${o}</text>`;
+    svg += `<text class="chart-label" x="${x + bw / 2}" y="${y - 4}" text-anchor="middle">${cleanDist[o]}</text>`;
+  });
+  svg += `<text class="axis-text" x="${W / 2}" y="${H - 4}" text-anchor="middle">element order</text>`;
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+}
+document.getElementById('axiomBtn').addEventListener('click', () => renderAxiomCheck(document.getElementById('axiomSelect').value));
+
+/* MODULE 03: CAYLEY GENERATOR */
+document.getElementById('cayleyBtn').addEventListener('click', () => {
+  const key = document.getElementById('cayleySelect').value;
+  const g = groups[key];
+  const wrap = document.getElementById('cayleyTableWrap');
+  const result = document.getElementById('cayleyResult');
+  const viz = document.getElementById('cayleyViz');
+  let symmetric = true;
+  outer: for (const a of g.elements) for (const b of g.elements) if (g.op(a,b) !== g.op(b,a)) { symmetric = false; break outer; }
+  result.className = 'result';
+  result.innerHTML = `<span class="big">${g.name}</span><strong>Order:</strong> ${g.elements.length} &nbsp;·&nbsp; <strong>${symmetric ? 'Abelian ✓' : 'Non-abelian ✗'}</strong>`;
+  let t = '<div class="table-wrap"><table><thead><tr><th>∗</th>';
+  g.elements.forEach(e => t += '<th>' + e + '</th>');
+  t += '</tr></thead><tbody>';
+  g.elements.forEach(a => {
+    t += '<tr><td class="cayley-identity"><strong>' + a + '</strong></td>';
+    g.elements.forEach(b => { t += '<td>' + g.op(a,b) + '</td>'; });
+    t += '</tr>';
+  });
+  t += '</tbody></table></div>';
+  wrap.innerHTML = t;
+
+  // Visualizer: element order histogram (same as axiom)
+  const cleanDist = {};
+  for (const e of g.elements) {
+    let cur = e, k = 1;
+    if (e === g.identity) { cleanDist[1] = (cleanDist[1] || 0) + 1; continue; }
+    while (g.op(cur, e) !== g.identity && k < 100) { cur = g.op(cur, e); k++; }
+    cleanDist[k + 1] = (cleanDist[k + 1] || 0) + 1;
+  }
+  const orders = Object.keys(cleanDist).map(Number).sort((a,b)=>a-b);
+  const maxC = Math.max(...orders.map(o => cleanDist[o]), 1);
+  const W = 600, H = 220, M = { t: 20, r: 20, b: 30, l: 40 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const bw = plotW / orders.length - 8;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + plotH * i / 4;
+    svg += `<line class="grid-line" x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}"/>`;
+    svg += `<text class="axis-text" x="${M.l - 6}" y="${y + 3}" text-anchor="end">${Math.round(maxC * (4 - i) / 4)}</text>`;
+  }
+  svg += `<line class="axis-line" x1="${M.l}" y1="${H - M.b}" x2="${W - M.r}" y2="${H - M.b}"/>`;
+  svg += `<line class="axis-line" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H - M.b}"/>`;
+  orders.forEach((o, i) => {
+    const x = M.l + i * (bw + 8) + 4;
+    const h = (cleanDist[o] / maxC) * plotH;
+    const y = H - M.b - h;
+    svg += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="3"/>`;
+    svg += `<text class="axis-text" x="${x + bw / 2}" y="${H - M.b + 14}" text-anchor="middle">${o}</text>`;
+    svg += `<text class="chart-label" x="${x + bw / 2}" y="${y - 4}" text-anchor="middle">${cleanDist[o]}</text>`;
+  });
+  svg += `<text class="axis-text" x="${W / 2}" y="${H - 4}" text-anchor="middle">element order (${g.name})</text>`;
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+});
+
+/* MODULE 04: SUBGROUP FINDER */
+document.getElementById('subgroupBtn').addEventListener('click', () => {
+  const key = document.getElementById('subgroupSelect').value;
+  const G = groups[key];
+  const subs = findAllSubgroups(G);
+  const result = document.getElementById('subgroupResult');
+  const listWrap = document.getElementById('subgroupListWrap');
+  const cosetWrap = document.getElementById('cosetWrap');
+  const viz = document.getElementById('subgroupViz');
+
+  if (subs.length === 0) {
+    result.className = 'result empty';
+    result.textContent = 'Group too large to enumerate all subgroups.';
+    listWrap.innerHTML = '';
+    cosetWrap.innerHTML = '';
+    viz.innerHTML = '';
+    return;
+  }
+
+  result.className = 'result';
+  result.innerHTML = `<span class="big">${G.name} — ${subs.length} subgroups</span><strong>Group order:</strong> ${G.elements.length} &nbsp;·&nbsp; <strong>Subgroup orders:</strong> ${subs.map(s=>s.length).join(', ')}`;
+  let html = '<h3 style="margin-top:8px;"><span class="num">S</span> All Subgroups</h3>';
+  html += '<div class="table-wrap"><table><thead><tr><th>#</th><th>Elements</th><th>Order</th><th>Index</th></tr></thead><tbody>';
+  subs.forEach((s, i) => {
+    html += `<tr><td><strong>H${i}</strong></td><td>${s.join(', ')}</td><td>${s.length}</td><td>${G.elements.length / s.length}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  listWrap.innerHTML = html;
+
+  const proper = subs.filter(s => s.length < G.elements.length && s.length > 1);
+  if (proper.length > 0) {
+    const H = proper[proper.length - 1];
+    const cosets = [], seen = new Set();
+    for (const a of G.elements) {
+      if (seen.has(a)) continue;
+      const coset = H.map(h => G.op(a, h));
+      cosets.push({ rep: a, coset });
+      coset.forEach(x => seen.add(x));
+    }
+    let chtml = `<h3 style="margin-top:20px;"><span class="num">C</span> Cosets of H = {${H.join(', ')}}</h3>`;
+    chtml += '<div class="table-wrap"><table><thead><tr><th>Rep a</th><th>Left coset aH</th></tr></thead><tbody>';
+    cosets.forEach(c => { chtml += `<tr><td><strong>${c.rep}</strong></td><td>{${c.coset.join(', ')}}</td></tr>`; });
+    chtml += '</tbody></table></div>';
+    chtml += `<p style="font-size:13px; color:var(--text-2); margin-top:8px;"><strong>Index [G:H] = ${cosets.length}</strong> — ${cosets.length} × ${H.length} = ${G.elements.length} = |G| ✓</p>`;
+    cosetWrap.innerHTML = chtml;
+  } else cosetWrap.innerHTML = '';
+
+  // Visualizer: subgroup lattice as horizontal bars sorted by order
+  const W = 600, H = 260;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<text x="${W/2}" y="16" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700" font-family="var(--font-mono)">Subgroup Lattice — ${G.name}</text>`;
+  const sorted = subs.slice().sort((a,b) => b.length - a.length);
+  sorted.forEach((s, i) => {
+    const y = 40 + i * (200 / sorted.length);
+    const w = (s.length / G.elements.length) * 400 + 20;
+    const x = (W - w) / 2;
+    svg += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(12, 180/sorted.length - 4)}" rx="4" fill="var(--primary)" opacity="${0.4 + 0.5 * (s.length / G.elements.length)}"/>`;
+    svg += `<text x="${W/2}" y="${y + 10}" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">|H| = ${s.length}</text>`;
+  });
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+});
+
+/* MODULE 05: φ(n) */
+function drawPhiChart() {
+  const box = document.getElementById('phiChart');
+  const data = [];
+  for (let n = 1; n <= 40; n++) data.push({ n, v: phi(n) });
+  const maxV = Math.max(...data.map(d => d.v), 2);
+  const W = 700, H = 240, M = { t: 20, r: 20, b: 36, l: 44 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const bw = plotW / data.length - 4;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + plotH * i / 4;
+    s += `<line class="grid-line" x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}"/>`;
+    s += `<text class="axis-text" x="${M.l - 6}" y="${y + 3}" text-anchor="end">${Math.round(maxV * (4 - i) / 4)}</text>`;
+  }
+  s += `<line class="axis-line" x1="${M.l}" y1="${H - M.b}" x2="${W - M.r}" y2="${H - M.b}"/>`;
+  s += `<line class="axis-line" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H - M.b}"/>`;
+  data.forEach((d, i) => {
+    const x = M.l + i * (bw + 4) + 2;
+    const h = (d.v / maxV) * plotH;
+    const y = H - M.b - h;
+    s += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="2"/>`;
+    if (i % 4 === 0) s += `<text class="axis-text" x="${x + bw / 2}" y="${H - M.b + 13}" text-anchor="middle">${d.n}</text>`;
+  });
+  s += `<text class="axis-text" x="${W / 2}" y="${H - 4}" text-anchor="middle">n (1 to 40)</text>`;
+  s += `<text class="axis-text" x="12" y="${H / 2}" text-anchor="middle" transform="rotate(-90,12,${H / 2})">φ(n)</text>`;
+  s += `</svg>`;
+  box.innerHTML = s;
+}
+document.getElementById('phiBtn').addEventListener('click', () => {
+  const n = parseInt(document.getElementById('phiN').value);
+  const out = document.getElementById('phiResult');
+  if (isNaN(n) || n < 1 || n > 200) { out.className = 'result empty'; out.textContent = 'Enter n between 1 and 200.'; return; }
+  const v = phi(n), g = getGenerators(n), f = primeFactors(n);
+  const fs = Object.entries(f).map(([p, e]) => `${p}<sup>${e}</sup>`).join(' · ');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">φ(${n}) = ${v}</span><strong>Factorization:</strong> ${n} = ${fs}<br><strong>Generators of ℤ<sub>${n}</sub>:</strong> { ${g.join(', ')} }<br><strong>Count:</strong> ${g.length} (matches φ(${n}) = ${v}) ✓`;
+  drawPhiChart();
+});
+
+/* MODULE 06: ABELIAN */
+function drawAbelianChart() {
+  const box = document.getElementById('abelianChart');
+  const data = [];
+  for (let n = 1; n <= 30; n++) data.push({ n, c: countAbelian(n) });
+  const maxC = Math.max(...data.map(d => d.c), 2);
+  const W = 700, H = 240, M = { t: 20, r: 20, b: 36, l: 44 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const bw = plotW / data.length - 4;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + plotH * i / 4;
+    s += `<line class="grid-line" x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}"/>`;
+    s += `<text class="axis-text" x="${M.l - 6}" y="${y + 3}" text-anchor="end">${Math.round(maxC * (4 - i) / 4)}</text>`;
+  }
+  s += `<line class="axis-line" x1="${M.l}" y1="${H - M.b}" x2="${W - M.r}" y2="${H - M.b}"/>`;
+  s += `<line class="axis-line" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H - M.b}"/>`;
+  data.forEach((d, i) => {
+    const x = M.l + i * (bw + 4) + 2;
+    const h = (d.c / maxC) * plotH;
+    const y = H - M.b - h;
+    s += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="2"/>`;
+    if (i % 3 === 0) s += `<text class="axis-text" x="${x + bw / 2}" y="${H - M.b + 13}" text-anchor="middle">${d.n}</text>`;
+    if (d.c > 0) s += `<text class="chart-label" x="${x + bw / 2}" y="${y - 4}" text-anchor="middle">${d.c}</text>`;
+  });
+  s += `<text class="axis-text" x="${W / 2}" y="${H - 4}" text-anchor="middle">group order n (1 to 30)</text>`;
+  s += `<text class="axis-text" x="12" y="${H / 2}" text-anchor="middle" transform="rotate(-90,12,${H / 2})"># classes</text>`;
+  s += `</svg>`;
+  box.innerHTML = s;
+}
+document.getElementById('abelianBtn').addEventListener('click', () => {
+  const n = parseInt(document.getElementById('abelianN').value);
+  const out = document.getElementById('abelianResult');
+  if (isNaN(n) || n < 1 || n > 500) { out.className = 'result empty'; out.textContent = 'Enter n between 1 and 500.'; return; }
+  const c = countAbelian(n), f = primeFactors(n);
+  const fs = Object.entries(f).map(([p, e]) => `${p}<sup>${e}</sup>`).join(' · ');
+  const partsList = Object.entries(f).map(([p, e]) => `P(${e})=${partitionNumber(e)}`).join(' · ');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${c} isomorphism class${c > 1 ? 'es' : ''}</span><strong>Order:</strong> ${n} = ${fs}<br><strong>Formula:</strong> ${partsList} = ${c}`;
+  drawAbelianChart();
+});
+
+/* MODULE 07: PERMUTATION GRAPH */
+function drawPermGraph(perm) {
+  const box = document.getElementById('permGraph');
+  const n = perm.length, W = 480, H = 400, cx = W/2, cy = H/2, R = 130;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = 2 * Math.PI * i / n - Math.PI / 2;
+    pts.push({ x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) });
+  }
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<defs><marker id="pm-arrow" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="var(--primary)"/></marker></defs>`;
+  for (let i = 0; i < n; i++) {
+    const from = pts[i], to = pts[perm[i] - 1];
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx/len, uy = dy/len;
+    if (from.x === to.x && from.y === to.y) {
+      s += `<path d="M ${from.x+6} ${from.y-6} Q ${from.x+28} ${from.y-28} ${from.x-6} ${from.y-6}" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#pm-arrow)"/>`;
+    } else {
+      const x1 = from.x+ux*24, y1 = from.y+uy*24;
+      const x2 = to.x-ux*26, y2 = to.y-uy*26;
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--primary)" stroke-width="2" marker-end="url(#pm-arrow)"/>`;
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    s += `<circle cx="${pts[i].x}" cy="${pts[i].y}" r="20" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`;
+    s += `<text x="${pts[i].x}" y="${pts[i].y+5}" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700" font-family="var(--font-mono)">${i+1}</text>`;
+  }
+  s += `</svg>`;
+  box.className = 'chart-wrap';
+  box.innerHTML = s;
+}
+document.getElementById('permBtn').addEventListener('click', () => {
+  const val = document.getElementById('permInput').value.trim();
+  const out = document.getElementById('permResult');
+  const p = parsePermutation(val);
+  if (!p || p.length < 1 || p.length > 8) {
+    out.className = 'result empty'; out.textContent = 'Enter a valid permutation of 1..n (n ≤ 8).';
+    document.getElementById('permGraph').innerHTML = ''; return;
+  }
+  const cyc = decomposeCycles(p), o = cycleOrder(cyc);
+  const cycStr = cyc.map(c => '(' + c.join(' ') + ')').join(' ');
+  const lengths = cyc.map(c => c.length);
+  const lcmLine = lengths.length > 1 ? 'lcm(' + lengths.join(', ') + ') = ' + o : 'length = ' + o;
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${cycStr}</span><strong>Order:</strong> ${o} &nbsp;·&nbsp; <strong>${lcmLine}</strong><br><strong>Cycle type:</strong> ${lengths.sort((a,b)=>b-a).join(' + ')}`;
+  drawPermGraph(p);
+});
+
+/* MODULE 08: PARITY CHART */
+function drawParityChart(n) {
+  const box = document.getElementById('parityChart');
+  const perms = generatePermutations(n);
+  let even = 0, odd = 0;
+  for (const p of perms) { if (permutationParity(p) === 'even') even++; else odd++; }
+  const total = even + odd;
+  const evenAngle = (even / total) * 2 * Math.PI;
+  const W = 480, H = 260, cx = W/2, cy = H/2 - 10, R = 80;
+  const x2 = cx + R * Math.cos(-Math.PI/2 + evenAngle);
+  const y2 = cy + R * Math.sin(-Math.PI/2 + evenAngle);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  s += `<path d="M ${cx} ${cy} L ${cx} ${cy - R} A ${R} ${R} 0 0 1 ${x2} ${y2} Z" fill="var(--primary)"/>`;
+  s += `<path d="M ${cx} ${cy} L ${x2} ${y2} A ${R} ${R} 0 0 1 ${cx} ${cy - R} Z" fill="var(--primary-2)"/>`;
+  const evenMid = -Math.PI/2 + evenAngle/2;
+  const oddMid = -Math.PI/2 + evenAngle + (2*Math.PI - evenAngle)/2;
+  s += `<text x="${cx + 0.55*R*Math.cos(evenMid)}" y="${cy + 0.55*R*Math.sin(evenMid)}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="var(--font-mono)">Even</text>`;
+  s += `<text x="${cx + 0.55*R*Math.cos(evenMid)}" y="${cy + 0.55*R*Math.sin(evenMid) + 15}" fill="rgba(255,255,255,0.9)" font-size="11" text-anchor="middle" font-family="var(--font-mono)">${even}</text>`;
+  s += `<text x="${cx + 0.55*R*Math.cos(oddMid)}" y="${cy + 0.55*R*Math.sin(oddMid)}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="var(--font-mono)">Odd</text>`;
+  s += `<text x="${cx + 0.55*R*Math.cos(oddMid)}" y="${cy + 0.55*R*Math.sin(oddMid) + 15}" fill="rgba(255,255,255,0.9)" font-size="11" text-anchor="middle" font-family="var(--font-mono)">${odd}</text>`;
+  s += `<text x="${cx}" y="${H - 14}" text-anchor="middle" fill="var(--text-2)" font-size="12" font-family="var(--font-mono)">|S_${n}| = ${total}  ·  |A_${n}| = ${even}</text>`;
+  s += `</svg>`;
+  box.innerHTML = s;
+}
+document.getElementById('parityBtn').addEventListener('click', () => {
+  const val = document.getElementById('parityInput').value.trim();
+  const out = document.getElementById('parityResult');
+  const p = parsePermutation(val);
+  if (!p || p.length < 1 || p.length > 5) {
+    out.className = 'result empty'; out.textContent = 'Enter valid permutation of 1..n (n ≤ 5).';
+    document.getElementById('parityChart').innerHTML = ''; return;
+  }
+  const par = permutationParity(p), cyc = decomposeCycles(p);
+  const c = cyc.length, n = p.length;
+  const sign = par === 'even' ? '+1' : '−1';
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${par.toUpperCase()}</span><strong>Permutation:</strong> (${p.join(' ')})<br><strong>Sign:</strong> ${sign} &nbsp;·&nbsp; <strong>(−1)<sup>n−c</sup> = (−1)<sup>${n}−${c}</sup></strong><br>${par === 'even' ? 'In A' + n + ' ✓' : 'Not in A' + n}`;
+  drawParityChart(n);
+});
+
+/* MODULE 09: DIHEDRAL */
+function dnElementOrders(n) {
+  const r = [{ label: 'e', order: 1 }];
+  for (let k = 1; k < n; k++) r.push({ label: 'r' + (k === 1 ? '' : '^' + k), order: n / gcd(n, k) });
+  for (let k = 0; k < n; k++) r.push({ label: k === 0 ? 's' : 'sr' + (k === 1 ? '' : '^' + k), order: 2 });
+  return r;
+}
+function drawDnPolygon(n) {
+  const box = document.getElementById('dihGraph');
+  const W = 380, H = 320, cx = W/2, cy = H/2 - 10, R = 110;
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = 2 * Math.PI * i / n - Math.PI/2;
+    pts.push({ x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) });
+  }
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const pathD = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x + ' ' + p.y).join(' ') + ' Z';
+  s += `<path d="${pathD}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>`;
+  for (let i = 0; i < n; i++) {
+    s += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${2*cx - pts[i].x}" y2="${2*cy - pts[i].y}" stroke="var(--error)" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>`;
+  }
+  pts.forEach((p, i) => {
+    s += `<circle cx="${p.x}" cy="${p.y}" r="12" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`;
+    s += `<text x="${p.x}" y="${p.y+4}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="var(--font-mono)">${i+1}</text>`;
+  });
+  s += `<text x="${cx}" y="${H-8}" text-anchor="middle" fill="var(--text-2)" font-size="11" font-family="var(--font-mono)">D_${n} · order ${2*n}</text>`;
+  s += `</svg>`;
+  box.innerHTML = s;
+}
+function drawDnHistogram(n) {
+  const box = document.getElementById('dihHist');
+  const els = dnElementOrders(n);
+  const counts = {};
+  els.forEach(e => { counts[e.order] = (counts[e.order] || 0) + 1; });
+  const orders = Object.keys(counts).map(Number).sort((a,b)=>a-b);
+  const maxC = Math.max(...orders.map(o => counts[o]), 1);
+  const W = 380, H = 320, M = { t: 20, r: 20, b: 40, l: 40 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const bw = plotW / orders.length - 8;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = M.t + plotH * i / 4;
+    s += `<line class="grid-line" x1="${M.l}" y1="${y}" x2="${W-M.r}" y2="${y}"/>`;
+    s += `<text class="axis-text" x="${M.l-6}" y="${y+3}" text-anchor="end">${Math.round(maxC*(4-i)/4)}</text>`;
+  }
+  s += `<line class="axis-line" x1="${M.l}" y1="${H-M.b}" x2="${W-M.r}" y2="${H-M.b}"/>`;
+  s += `<line class="axis-line" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H-M.b}"/>`;
+  orders.forEach((o, i) => {
+    const x = M.l + i * (bw + 8) + 4;
+    const h = (counts[o] / maxC) * plotH;
+    const y = H - M.b - h;
+    s += `<rect class="chart-bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="3"/>`;
+    s += `<text class="axis-text" x="${x + bw/2}" y="${H-M.b+14}" text-anchor="middle">${o}</text>`;
+    s += `<text class="chart-label" x="${x + bw/2}" y="${y-4}" text-anchor="middle">${counts[o]}</text>`;
+  });
+  s += `<text class="axis-text" x="${W/2}" y="${H-4}" text-anchor="middle">element order</text>`;
+  s += `</svg>`;
+  box.innerHTML = s;
+}
+document.getElementById('dihBtn').addEventListener('click', () => {
+  const n = parseInt(document.getElementById('dihN').value);
+  const out = document.getElementById('dihResult');
+  if (isNaN(n) || n < 3 || n > 12) { out.className = 'result empty'; out.textContent = 'Enter n between 3 and 12.'; return; }
+  const els = dnElementOrders(n);
+  const order2 = els.filter(e => e.order === 2).length;
+  const isEven = n % 2 === 0;
+  out.className = 'result';
+  out.innerHTML = `<span class="big">D<sub>${n}</sub> — order ${2*n}</span><strong>Rotations:</strong> ${n} &nbsp;·&nbsp; <strong>Reflections:</strong> ${n}<br><strong>Order-2 elements:</strong> ${order2} (${n} reflections${isEven ? ' + 1 rotation r^' + (n/2) : ''})`;
+  drawDnPolygon(n);
+  drawDnHistogram(n);
+});
+
+/* MODULE 10: CENTER */
+function computeNormalSubgroups(G, subs) {
+  const normals = [];
+  for (const sub of subs) {
+    let isNormal = true;
+    for (const g of G.elements) {
+      let gInv = null;
+      for (const x of G.elements) if (G.op(g, x) === G.identity) { gInv = x; break; }
+      for (const h of sub) {
+        const conj = G.op(G.op(g, h), gInv);
+        if (!sub.includes(conj)) { isNormal = false; break; }
+      }
+      if (!isNormal) break;
+    }
+    if (isNormal) normals.push(sub);
+  }
+  return normals;
+}
+document.getElementById('centerBtn').addEventListener('click', () => {
+  const key = document.getElementById('centerSelect').value;
+  const G = groups[key];
+  const Z = computeCenter(G);
+  const subs = findAllSubgroups(G);
+  const normals = computeNormalSubgroups(G, subs);
+  const result = document.getElementById('centerResult');
+  const listWrap = document.getElementById('centerListWrap');
+  const normalWrap = document.getElementById('normalListWrap');
+  const viz = document.getElementById('centerViz');
+
+  result.className = 'result';
+  result.innerHTML = `<span class="big">Center of ${G.name}</span><strong>|G|:</strong> ${G.elements.length}<br><strong>Z(${G.name}) = { ${Z.join(', ')} }</strong> &nbsp;·&nbsp; order ${Z.length}<br><strong>${Z.length === G.elements.length ? 'Abelian ✓' : 'Non-abelian'}</strong>`;
+
+  // Center visualizer
+  const W = 600, H = 200;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<text x="${W/2}" y="20" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Center vs Non-Center</text>`;
+  const half = Math.ceil(G.elements.length / 2);
+  G.elements.forEach((e, i) => {
+    const row = i < half ? 0 : 1;
+    const col = i < half ? i : i - half;
+    const x = 80 + col * (440 / half);
+    const y = 80 + row * 60;
+    const inCenter = Z.includes(e);
+    svg += `<circle cx="${x}" cy="${y}" r="18" fill="${inCenter ? 'var(--success)' : 'var(--text-3)'}" opacity="0.85"/>`;
+    svg += `<text x="${x}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">${e.length > 3 ? e.slice(0,3) : e}</text>`;
+  });
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+
+  // Normal subgroups table
+  let nhtml = '<h3 style="margin-top:8px;"><span class="num">N</span> Normal Subgroups</h3>';
+  if (subs.length === 0) nhtml += '<p style="padding:12px; color:var(--text-3);">Too large to enumerate.</p>';
+  else {
+    nhtml += '<div class="table-wrap"><table><thead><tr><th>#</th><th>Elements</th><th>Order</th><th>Normal?</th></tr></thead><tbody>';
+    subs.forEach((s, i) => {
+      const isNorm = normals.some(n => JSON.stringify(n) === JSON.stringify(s));
+      nhtml += `<tr><td>H${i}</td><td>{${s.join(', ')}}</td><td>${s.length}</td><td style="color:${isNorm ? 'var(--success)' : 'var(--error)'};">${isNorm ? '✓' : '✗'}</td></tr>`;
+    });
+    nhtml += '</tbody></table></div>';
+  }
+  normalWrap.innerHTML = nhtml;
+  listWrap.innerHTML = '';
+});
+
+/* MODULE 11: ISOMORPHISM */
+function elementOrder(el, G) {
+  if (el === G.identity) return 1;
+  let cur = el, k = 1;
+  while (G.op(cur, el) !== G.identity && k < 100) { cur = G.op(cur, el); k++; }
+  return k + 1;
+}
+document.getElementById('isoBtn').addEventListener('click', () => {
+  const key1 = document.getElementById('isoG1').value;
+  const key2 = document.getElementById('isoG2').value;
+  const G1 = groups[key1], G2 = groups[key2];
+  const result = document.getElementById('isoResult');
+  const detail = document.getElementById('isoDetail');
+
+  const dist1 = {}, dist2 = {};
+  for (const e of G1.elements) { const o = elementOrder(e, G1); dist1[o] = (dist1[o]||0)+1; }
+  for (const e of G2.elements) { const o = elementOrder(e, G2); dist2[o] = (dist2[o]||0)+1; }
+  const Z1 = computeCenter(G1), Z2 = computeCenter(G2);
+  let ab1 = true, ab2 = true;
+  for (const a of G1.elements) for (const b of G1.elements) if (G1.op(a,b) !== G1.op(b,a)) ab1 = false;
+  for (const a of G2.elements) for (const b of G2.elements) if (G2.op(a,b) !== G2.op(b,a)) ab2 = false;
+
+  let matches = [], mismatches = [];
+  if (G1.elements.length === G2.elements.length) matches.push('Order same');
+  else mismatches.push(`Order: ${G1.elements.length} vs ${G2.elements.length}`);
+  if (JSON.stringify(dist1) === JSON.stringify(dist2)) matches.push('Order distribution same');
+  else mismatches.push('Order distribution differs');
+  if (Z1.length === Z2.length) matches.push(`Center size ${Z1.length}`);
+  else mismatches.push(`Center: ${Z1.length} vs ${Z2.length}`);
+  if (ab1 === ab2) matches.push(`Abelian: ${ab1 ? 'both' : 'neither'}`);
+  else mismatches.push('Abelian status differs');
+
+  result.className = 'result';
+  if (G1.name === G2.name) {
+    result.innerHTML = `<span class="big">Same group</span>Trivially isomorphic.`;
+  } else if (mismatches.length === 0) {
+    result.innerHTML = `<span class="big">Likely ISOMORPHIC</span>${G1.name} and ${G2.name} match on all invariants.`;
+  } else {
+    result.innerHTML = `<span class="big">NOT isomorphic</span>${G1.name} and ${G2.name} differ on at least one invariant.`;
+  }
+
+  let html = '<h3 style="margin-top:8px;"><span class="num">I</span> Invariant Comparison</h3>';
+  html += '<div class="table-wrap"><table><thead><tr><th>Invariant</th><th>' + G1.name + '</th><th>' + G2.name + '</th><th>Match</th></tr></thead><tbody>';
+  html += `<tr><td style="text-align:left;"><strong>Order |G|</strong></td><td>${G1.elements.length}</td><td>${G2.elements.length}</td><td style="color:${G1.elements.length === G2.elements.length ? 'var(--success)' : 'var(--error)'};">${G1.elements.length === G2.elements.length ? '✓' : '✗'}</td></tr>`;
+  html += `<tr><td style="text-align:left;"><strong>Order distribution</strong></td><td>${JSON.stringify(dist1)}</td><td>${JSON.stringify(dist2)}</td><td style="color:${JSON.stringify(dist1) === JSON.stringify(dist2) ? 'var(--success)' : 'var(--error)'};">${JSON.stringify(dist1) === JSON.stringify(dist2) ? '✓' : '✗'}</td></tr>`;
+  html += `<tr><td style="text-align:left;"><strong>Center size</strong></td><td>${Z1.length}</td><td>${Z2.length}</td><td style="color:${Z1.length === Z2.length ? 'var(--success)' : 'var(--error)'};">${Z1.length === Z2.length ? '✓' : '✗'}</td></tr>`;
+  html += `<tr><td style="text-align:left;"><strong>Abelian</strong></td><td>${ab1 ? 'Yes' : 'No'}</td><td>${ab2 ? 'Yes' : 'No'}</td><td style="color:${ab1 === ab2 ? 'var(--success)' : 'var(--error)'};">${ab1 === ab2 ? '✓' : '✗'}</td></tr>`;
+  html += '</tbody></table></div>';
+  detail.innerHTML = html;
+});
+
+/* MODULE 12: RSA */
+document.getElementById('rsaBtn').addEventListener('click', () => {
+  const p = parseInt(document.getElementById('rsaP').value);
+  const q = parseInt(document.getElementById('rsaQ').value);
+  const m = parseInt(document.getElementById('rsaM').value);
+  const result = document.getElementById('rsaResult');
+  const steps = document.getElementById('rsaSteps');
+  if (p === q) { result.className = 'result empty'; result.textContent = 'Pick distinct primes.'; steps.innerHTML = ''; return; }
+  const n = p * q;
+  const phiN = (p - 1) * (q - 1);
+  if (m >= n || m < 1) { result.className = 'result empty'; result.textContent = `m must be 1..${n-1}.`; steps.innerHTML = ''; return; }
+  let e = 3;
+  while (gcd(e, phiN) !== 1) e++;
+  const d = modInverse(e, phiN);
+  const c = modPow(m, e, n);
+  const mDecoded = modPow(c, d, n);
+  result.className = 'result';
+  result.innerHTML = `<span class="big">RSA Successful</span><strong>p=</strong>${p}, <strong>q=</strong>${q}, <strong>n=</strong>${n}, <strong>φ(n)=</strong>${phiN}<br><strong>e=</strong>${e}, <strong>d=</strong>${d}<br><strong>Encrypted c = ${m}^${e} mod ${n} = ${c}</strong><br><strong>Decrypted = ${c}^${d} mod ${n} = ${mDecoded} ${mDecoded === m ? '✓' : '✗'}</strong>`;
+  let html = '<div class="table-wrap"><table><thead><tr><th>Step</th><th>Formula</th><th>Result</th></tr></thead><tbody>';
+  html += `<tr><td>Modulus</td><td>n = p·q</td><td>${n}</td></tr>`;
+  html += `<tr><td>Totient</td><td>φ(n) = (p−1)(q−1)</td><td>${phiN}</td></tr>`;
+  html += `<tr><td>Public exp</td><td>gcd(e, φ(n))=1</td><td>e = ${e}</td></tr>`;
+  html += `<tr><td>Private exp</td><td>e·d ≡ 1 mod φ(n)</td><td>d = ${d}</td></tr>`;
+  html += `<tr><td>Encrypt</td><td>c = m^e mod n</td><td>${c}</td></tr>`;
+  html += `<tr><td>Decrypt</td><td>m = c^d mod n</td><td>${mDecoded}</td></tr>`;
+  html += '</tbody></table></div>';
+  steps.innerHTML = html;
+});
+
+/* MODULE 12: ROBOTICS */
+document.getElementById('robBtn').addEventListener('click', () => {
+  const D4els = ['e','r','r²','r³','s','sr','sr²','sr³'];
+  const start = D4els[parseInt(document.getElementById('robStart').value)];
+  const target = D4els[parseInt(document.getElementById('robTarget').value)];
+  const G = { elements: D4els, op: (a,b) => dnMultiply(a,b,4), identity: 'e' };
+  const visited = new Set([start]);
+  const queue = [{ state: start, path: [] }];
+  const gens = ['r', 's'];
+  let solution = null;
+  while (queue.length > 0) {
+    const { state, path } = queue.shift();
+    if (state === target) { solution = path; break; }
+    for (const g of gens) {
+      const next = G.op(state, g);
+      if (!visited.has(next)) { visited.add(next); queue.push({ state: next, path: [...path, g] }); }
+    }
+  }
+  const result = document.getElementById('robResult');
+  const viz = document.getElementById('robViz');
+  result.className = 'result';
+  if (solution && solution.length === 0) result.innerHTML = `<span class="big">Same orientation</span>No moves needed.`;
+  else if (solution) result.innerHTML = `<span class="big">Shortest path!</span><strong>From:</strong> ${start} → <strong>To:</strong> ${target}<br><strong>Moves:</strong> ${solution.join(' → ')} (${solution.length})`;
+  else result.innerHTML = `<span class="big">No path</span>`;
+
+  // Visualize: 2 squares side by side
+  function drawSquare(cx, cy, label, orient) {
+    const perms = { 'e':[1,2,3,4], 'r':[4,1,2,3], 'r²':[3,4,1,2], 'r³':[2,3,4,1], 's':[2,1,4,3], 'sr':[1,4,3,2], 'sr²':[4,3,2,1], 'sr³':[3,2,1,4] };
+    const corners = perms[orient] || [1,2,3,4];
+    const R = 60;
+    let s = `<text x="${cx}" y="${cy - R - 15}" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">${label}</text>`;
+    s += `<polygon points="${cx-R},${cy-R} ${cx+R},${cy-R} ${cx+R},${cy+R} ${cx-R},${cy+R}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.5"/>`;
+    const colors = ['#EF4444','#10B981','#3B82F6','#F59E0B'];
+    const positions = [[cx-R+14, cy-R+18],[cx+R-14, cy-R+18],[cx+R-14, cy+R-8],[cx-R+14, cy+R-8]];
+    for (let i = 0; i < 4; i++) {
+      s += `<circle cx="${positions[i][0]}" cy="${positions[i][1]}" r="12" fill="${colors[i]}" opacity="0.85"/>`;
+      s += `<text x="${positions[i][0]}" y="${positions[i][1]+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${corners[i]}</text>`;
+    }
+    return s;
+  }
+  let svg = `<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">`;
+  svg += drawSquare(180, 120, 'Start: ' + start, start);
+  svg += drawSquare(460, 120, 'Target: ' + target, target);
+  svg += `<path d="M 280 120 L 360 120" stroke="var(--primary)" stroke-width="2" marker-end="url(#rob-arrow)"/>`;
+  svg += `<defs><marker id="rob-arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="var(--primary)"/></marker></defs>`;
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+});
+
+/* MODULE 12: CHEMISTRY */
+function drawNH3(op) {
+  const W = 480, H = 320, cx = W/2, cy = H/2, R = 90;
+  let angles = [90, 210, 330];
+  const opNames = { e:'e (identity)', r:'r (120° rotation)', r2:'r² (240° rotation)', s:'s (reflection)', sr:'sr', sr2:'sr²' };
+  if (op === 'r' || op === 'r2') {
+    const delta = op === 'r' ? 120 : 240;
+    angles = angles.map(a => (a + delta) % 360);
+  } else if (op === 's') {
+    angles = angles.map(a => (180 - a + 360) % 360);
+  } else if (op === 'sr' || op === 'sr2') {
+    angles = angles.map(a => (180 - a + 360) % 360);
+    const delta = op === 'sr' ? 120 : 240;
+    angles = angles.map(a => (a + delta) % 360);
+  }
+  const pts = angles.map(a => {
+    const rad = a * Math.PI / 180;
+    return { x: cx + R * Math.cos(rad), y: cy - R * Math.sin(rad) };
+  });
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  pts.forEach(p => {
+    s += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="var(--border-2)" stroke-width="2"/>`;
+  });
+  pts.forEach(p => {
+    s += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="var(--info)" opacity="0.9"/>`;
+    s += `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="var(--font-mono)">H</text>`;
+  });
+  s += `<circle cx="${cx}" cy="${cy}" r="26" fill="var(--primary)"/>`;
+  s += `<text x="${cx}" y="${cy+6}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="var(--font-mono)">N</text>`;
+  s += `<text x="${cx}" y="${H-20}" text-anchor="middle" fill="var(--text-2)" font-size="12" font-family="var(--font-mono)">Operation: ${opNames[op]}</text>`;
+  s += `</svg>`;
+  const viz = document.getElementById('chemViz');
+  viz.className = 'chart-wrap';
+  viz.innerHTML = s;
+}
+document.getElementById('chemBtn').addEventListener('click', () => drawNH3(document.getElementById('chemOp').value));
+drawNH3('e');
+
+/* MODULE 12: HAMMING */
+function encodeHamming(data) {
+  const d = data.split('').map(b => parseInt(b, 10));
+  const p1 = d[0] ^ d[1] ^ d[3];
+  const p2 = d[0] ^ d[2] ^ d[3];
+  const p3 = d[1] ^ d[2] ^ d[3];
+  return [...d, p1, p2, p3];
+}
+function syndromeHam(c) {
+  return [c[0]^c[1]^c[3]^c[4], c[0]^c[2]^c[3]^c[5], c[1]^c[2]^c[3]^c[6]];
+}
+document.getElementById('hamBtn').addEventListener('click', () => {
+  const dataStr = document.getElementById('hamData').value.replace(/\s/g, '');
+  const result = document.getElementById('hamResult');
+  const viz = document.getElementById('hamViz');
+  if (dataStr.length !== 4 || !/^[01]+$/.test(dataStr)) { result.className = 'result empty'; result.textContent = 'Enter exactly 4 bits.'; viz.innerHTML = ''; return; }
+  const codeword = encodeHamming(dataStr);
+  const original = [...codeword];
+  const received = [...codeword];
+  const flippedIdx = 3;
+  received[flippedIdx] ^= 1;
+  const synd = syndromeHam(received);
+  const syndMap = { '000':-1, '001':6, '010':5, '011':1, '100':4, '101':0, '110':2, '111':3 };
+  const errorPos = syndMap[synd.join('')];
+  let corrected = [...received];
+  if (errorPos >= 0) corrected[errorPos] ^= 1;
+  result.className = 'result';
+  result.innerHTML = `<span class="big">Hamming(7,4)</span><strong>Data:</strong> ${dataStr}<br><strong>Encoded:</strong> ${codeword.join('')}<br><strong>Error at pos ${flippedIdx+1}</strong><br><strong>Received:</strong> ${received.join('')}<br><strong>Syndrome:</strong> ${synd.join('')}<br><strong>Corrected:</strong> ${corrected.join('')} ${JSON.stringify(corrected) === JSON.stringify(original) ? '✓' : '✗'}`;
+  const labels = ['d1','d2','d3','d4','p1','p2','p3'];
+  const W = 640, H = 200;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const startX = (W - 7*70) / 2;
+  for (let i = 0; i < 7; i++) {
+    const x = startX + i*70 + 30;
+    const isError = i === flippedIdx;
+    svg += `<rect x="${x-25}" y="55" width="50" height="50" rx="8" fill="${isError ? 'var(--error)' : 'var(--primary)'}" opacity="0.9"/>`;
+    svg += `<text x="${x}" y="86" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="var(--font-mono)">${received[i]}</text>`;
+    svg += `<text x="${x}" y="130" text-anchor="middle" fill="var(--text-2)" font-size="11" font-family="var(--font-mono)">${labels[i]}</text>`;
+    if (isError) svg += `<text x="${x}" y="45" text-anchor="middle" fill="var(--error)" font-size="11" font-weight="700">ERROR</text>`;
+  }
+  svg += `</svg>`;
+  viz.className = 'chart-wrap';
+  viz.innerHTML = svg;
+});
+
+/* MODULE 13: MODELLING LAB */
+document.getElementById('clockBtn').addEventListener('click', () => {
+  const start = parseInt(document.getElementById('clockStart').value);
+  const add = parseInt(document.getElementById('clockAdd').value);
+  const result = (start + add) % 12;
+  const out = document.getElementById('clockResult');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${start} + ${add} ≡ ${result} (mod 12)</span>Clock shows <strong>${result}</strong>. This is addition in ℤ₁₂, a cyclic group of order 12.`;
+  // Draw clock
+  const W = 300, H = 300, cx = W/2, cy = H/2, R = 110;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`;
+  for (let i = 0; i < 12; i++) {
+    const a = 2 * Math.PI * i / 12 - Math.PI/2;
+    const x1 = cx + (R-10) * Math.cos(a), y1 = cy + (R-10) * Math.sin(a);
+    const x2 = cx + (R-20) * Math.cos(a), y2 = cy + (R-20) * Math.sin(a);
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--text-3)" stroke-width="1.5"/>`;
+    const lx = cx + (R-32) * Math.cos(a), ly = cy + (R-32) * Math.sin(a);
+    svg += `<text x="${lx}" y="${ly+4}" text-anchor="middle" fill="var(--text-2)" font-size="11" font-family="var(--font-mono)">${i}</text>`;
+  }
+  const ha = 2 * Math.PI * result / 12 - Math.PI/2;
+  svg += `<line x1="${cx}" y1="${cy}" x2="${cx + (R-30)*Math.cos(ha)}" y2="${cy + (R-30)*Math.sin(ha)}" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--primary)"/>`;
+  svg += `</svg>`;
+  document.getElementById('clockViz').className = 'chart-wrap';
+  document.getElementById('clockViz').innerHTML = svg;
+});
+
+document.getElementById('gearBtn').addEventListener('click', () => {
+  const g1 = parseInt(document.getElementById('gear1').value);
+  const g2 = parseInt(document.getElementById('gear2').value);
+  const lcm = g1 * g2 / gcd(g1, g2);
+  const out = document.getElementById('gearResult');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">LCM(${g1}, ${g2}) = ${lcm}</span>Gears realign after <strong>${lcm}</strong> steps. This is the order of the combined rotation group ℤ_${lcm}.`;
+  // Visualize gears as circles with teeth
+  const W = 400, H = 220, c1x = 130, c2x = 270, cy = 110;
+  const r1 = 40 + g1 * 3, r2 = 40 + g2 * 3;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="${c1x}" cy="${cy}" r="${r1}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>`;
+  svg += `<circle cx="${c2x}" cy="${cy}" r="${r2}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>`;
+  svg += `<text x="${c1x}" y="${cy+5}" text-anchor="middle" fill="var(--primary)" font-size="14" font-weight="700">${g1}</text>`;
+  svg += `<text x="${c2x}" y="${cy+5}" text-anchor="middle" fill="var(--primary)" font-size="14" font-weight="700">${g2}</text>`;
+  svg += `</svg>`;
+  document.getElementById('gearViz').innerHTML = svg;
+});
+
+document.getElementById('musicBtn').addEventListener('click', () => {
+  const root = parseInt(document.getElementById('musicRoot').value);
+  const type = document.getElementById('musicType').value;
+  const intervals = { major: [0,4,7], minor: [0,3,7], dim: [0,3,6], aug: [0,4,8] };
+  const notes = intervals[type].map(i => (root + i) % 12);
+  const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const out = document.getElementById('musicResult');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${names[root]} ${type}</span>Notes: <strong>${notes.map(n => names[n]).join(' - ')}</strong><br>As elements of ℤ₁₂: {${notes.join(', ')}}<br>Transposition = adding a constant in ℤ₁₂.`;
+  // Piano keyboard
+  const W = 600, H = 120;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const whiteNotes = [0,2,4,5,7,9,11];
+  const whiteKeys = [0,2,4,5,7,9,11];
+  const keyWidth = W / 7;
+  whiteKeys.forEach((n, i) => {
+    const inChord = notes.includes(n);
+    svg += `<rect x="${i*keyWidth}" y="0" width="${keyWidth-2}" height="${H-20}" fill="${inChord ? 'var(--primary)' : 'var(--surface)'}" stroke="var(--border)" stroke-width="1.5" rx="4"/>`;
+    svg += `<text x="${i*keyWidth + keyWidth/2}" y="${H-5}" text-anchor="middle" fill="${inChord ? 'var(--text)' : 'var(--text-2)'}" font-size="11">${names[n]}</text>`;
+  });
+  const blackKeys = [1,3,6,8,10];
+  const blackPositions = [0,1,3,4,5];
+  blackKeys.forEach((n, i) => {
+    const inChord = notes.includes(n);
+    const pos = blackPositions[i];
+    const x = pos*keyWidth + keyWidth*0.7;
+    svg += `<rect x="${x}" y="0" width="${keyWidth*0.6}" height="${H*0.6}" fill="${inChord ? 'var(--primary-2)' : 'var(--text)'}" stroke="var(--border)" stroke-width="1.5" rx="3"/>`;
+    svg += `<text x="${x + keyWidth*0.3}" y="${H*0.6 - 8}" text-anchor="middle" fill="#fff" font-size="10">${names[n]}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById('musicViz').className = 'chart-wrap';
+  document.getElementById('musicViz').innerHTML = svg;
+});
+
+document.getElementById('rubikBtn').addEventListener('click', () => {
+  const initStr = document.getElementById('rubikInit').value.trim();
+  const moveStr = document.getElementById('rubikMove').value.trim();
+  const init = initStr.split(',').map(s => s.trim());
+  const move = parsePermutation(moveStr);
+  const out = document.getElementById('rubikResult');
+  if (!move || move.length !== init.length) { out.className = 'result empty'; out.textContent = 'Invalid permutation.'; return; }
+  const cyc = decomposeCycles(move);
+  const ord = cycleOrder(cyc);
+  let state = init.slice();
+  let states = [init.slice()];
+  for (let k = 1; k <= ord; k++) {
+    state = state.map((_, i) => init[move[i] - 1]);
+    states.push(state.slice());
+  }
+  out.className = 'result';
+  out.innerHTML = `<span class="big">Permutation order: ${ord}</span>Cycle decomposition: ${cyc.map(c => '(' + c.join(' ') + ')').join(' ')}<br>After ${ord} moves: ${states[ord].join(',')} (same as initial) ✓`;
+  // Visualize as arrow diagram
+  const W = 500, H = 150, R = 30, gap = 80;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const total = init.length;
+  const startX = (W - total * gap) / 2 + gap/2;
+  for (let i = 0; i < total; i++) {
+    svg += `<circle cx="${startX + i*gap}" cy="60" r="${R}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>`;
+    svg += `<text x="${startX + i*gap}" y="66" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">${i+1}</text>`;
+  }
+  cyc.forEach(c => {
+    if (c.length < 2) return;
+    for (let i = 0; i < c.length; i++) {
+      const from = startX + (c[i]-1)*gap;
+      const to = startX + (c[(i+1)%c.length]-1)*gap;
+      svg += `<path d="M ${from} ${60-R} Q ${(from+to)/2} 10 ${to} ${60-R}" fill="none" stroke="var(--primary)" stroke-width="2" marker-end="url(#rub-arrow)"/>`;
+    }
+  });
+  svg += `<defs><marker id="rub-arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="var(--primary)"/></marker></defs>`;
+  svg += `</svg>`;
+  document.getElementById('rubikViz').className = 'chart-wrap';
+  document.getElementById('rubikViz').innerHTML = svg;
+});
+
+/* MODULE 14: MASTER QUIZ */
+const masterQuestions = [
+  { q: 'Which of these is NOT a group?', opts: ['(ℤ₄, +)', '(ℤ, ×)', '(ℤ₅, +)'], correct: 1 },
+  { q: 'If |G|=12 and H ≤ G, which |H| is impossible?', opts: ['4', '5', '6'], correct: 1 },
+  { q: 'How many generators does ℤ₇ have?', opts: ['3', '6', '7'], correct: 1 },
+  { q: 'Abelian groups of order 72 up to iso?', opts: ['3', '6', '9'], correct: 1 },
+  { q: 'Order of σ = (1 2 3)(4 5) in S₅?', opts: ['5', '6', '30'], correct: 1 },
+  { q: 'Parity of (1 2 3)?', opts: ['Even', 'Odd', 'Neither'], correct: 0 },
+  { q: '|D₆| = ?', opts: ['6', '12', '36'], correct: 1 },
+  { q: 'Z(D₄) = ?', opts: ['{e}', '{e, r²}', 'D₄'], correct: 1 },
+  { q: 'RSA security relies on?', opts: ['Adding large nums', 'Factoring pq', 'Multiplying'], correct: 1 },
+  { q: 'Hamming(7,4) encodes how many data bits?', opts: ['3', '4', '7'], correct: 1 }
+];
+let masterQuizHTML = '';
+masterQuestions.forEach((q, i) => {
+  masterQuizHTML += `<fieldset class="module-mcq" data-correct="${q.correct}"><legend>${i+1}. ${q.q}</legend><div class="module-mcq-options">`;
+  q.opts.forEach((o, j) => {
+    masterQuizHTML += `<label><input type="radio" name="master${i}" value="${j}"> ${o}</label>`;
+  });
+  masterQuizHTML += '</div><p class="module-mcq-feedback"></p></fieldset>';
+});
+document.getElementById('masterQuiz').innerHTML = masterQuizHTML;
+
+document.getElementById('submitMaster').addEventListener('click', () => {
+  let score = 0;
+  masterQuestions.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="master${i}"]:checked`);
+    if (selected && parseInt(selected.value) === q.correct) score++;
+  });
+  const out = document.getElementById('masterScore');
+  out.className = 'result';
+  out.innerHTML = `<span class="big">Score: ${score} / 10 (${score*10}%)</span>${score >= 8 ? '✓ Excellent!' : score >= 5 ? '✓ Good effort' : '✗ Review the modules'} — you can reset and try again.`;
+});
+
+document.getElementById('resetMaster').addEventListener('click', () => {
+  document.querySelectorAll('#masterQuiz input[type=radio]').forEach(r => r.checked = false);
+  document.querySelectorAll('#masterQuiz .module-mcq-feedback').forEach(f => { f.textContent = ''; f.className = 'module-mcq-feedback'; });
+  document.getElementById('masterScore').className = 'result empty';
+  document.getElementById('masterScore').textContent = 'Score will appear here after submission.';
+});
+
+/* MODULE 15: GROUP EXPLORER */
+document.getElementById('explorerBtn').addEventListener('click', () => {
+  const type = document.getElementById('explorerType').value;
+  const n = parseInt(document.getElementById('explorerN').value);
+  const out = document.getElementById('explorerResult');
+  const contentDiv = document.getElementById('explorerContent');
+
+  let G = null;
+  let groupName = '';
+
+  // Build group dynamically based on type
+  if (type === 'V4') {
+    G = groups.V4;
+    groupName = 'V₄';
+  } else if (type === 'Zn') {
+    if (isNaN(n) || n < 1 || n > 70) {
+      out.className = 'result empty';
+      out.textContent = 'For ℤₙ, n must be 1–70.';
+      contentDiv.innerHTML = '';
+      return;
+    }
+    const elements = [];
+    for (let i = 0; i < n; i++) elements.push(i);
+    G = { name: 'ℤ' + n, elements: elements, op: (a, b) => (a + b) % n, identity: 0 };
+    groupName = 'ℤ' + n;
+  } else if (type === 'Dn') {
+    if (isNaN(n) || n < 3 || n > 70) {
+      out.className = 'result empty';
+      out.textContent = 'For Dₙ, n must be 3–70.';
+      contentDiv.innerHTML = '';
+      return;
+    }
+    const elements = [];
+    elements.push('e');
+    for (let k = 1; k < n; k++) {
+      if (k === 1) elements.push('r');
+      else if (k === 2) elements.push('r²');
+      else if (k === 3) elements.push('r³');
+      else elements.push('r^' + k);
+    }
+    for (let k = 0; k < n; k++) {
+      if (k === 0) elements.push('s');
+      else if (k === 1) elements.push('sr');
+      else if (k === 2) elements.push('sr²');
+      else elements.push('sr^' + k);
+    }
+    G = {
+      name: 'D' + n,
+      elements: elements,
+      op: (a, b) => dnMultiplyGeneral(a, b, n),
+      identity: 'e'
+    };
+    groupName = 'D' + n;
+  } else if (type === 'Sn') {
+    if (isNaN(n) || n < 1 || n > 6) {
+      out.className = 'result empty';
+      out.textContent = 'For Sₙ, n must be 1–6 (S₇ = 5040 elements too many).';
+      contentDiv.innerHTML = '';
+      return;
+    }
+    G = buildSymmetricGroup(n);
+    groupName = 'S' + n;
+  } else if (type === 'An') {
+    if (isNaN(n) || n < 1 || n > 6) {
+      out.className = 'result empty';
+      out.textContent = 'For Aₙ, n must be 1–6.';
+      contentDiv.innerHTML = '';
+      return;
+    }
+    const Sn = buildSymmetricGroup(n);
+    const evenEls = Sn.elements.filter(e => Sn.parityMap && Sn.parityMap[e] === 'even');
+    G = {
+      name: 'A' + n,
+      elements: evenEls,
+      op: Sn.op,
+      identity: Sn.identity
+    };
+    groupName = 'A' + n;
+  }
+
+  if (!G) {
+    out.className = 'result empty';
+    out.textContent = 'Group not found.';
+    contentDiv.innerHTML = '';
+    return;
+  }
+
+  // Compute properties
+  const Z = computeCenter(G);
+  const subs = G.elements.length <= 30 ? findAllSubgroups(G) : [];
+  const normals = subs.length > 0 ? computeNormalSubgroups(G, subs) : [];
+  const orderDist = {};
+  for (const e of G.elements) {
+    const o = elementOrder(e, G);
+    orderDist[o] = (orderDist[o] || 0) + 1;
+  }
+  let abelian = true;
+  outerAb: for (const a of G.elements) for (const b of G.elements) {
+    if (G.op(a, b) !== G.op(b, a)) { abelian = false; break outerAb; }
+  }
+
+  out.className = 'result';
+  out.innerHTML = `<span class="big">${G.name} — Order ${G.elements.length}</span>
+    <strong>Type:</strong> ${abelian ? 'Abelian' : 'Non-abelian'}<br>
+    <strong>Center |Z(G)|:</strong> ${Z.length}<br>
+    <strong>Element orders:</strong> ${Object.entries(orderDist).map(([o, c]) => `${c}× order-${o}`).join(', ')}<br>
+    <strong>Subgroups:</strong> ${subs.length > 0 ? subs.length + ' total' : 'too many to enumerate (order > 30)'}`;
+
+  let html = '<h3 style="margin-top:16px;"><span class="num">1</span> Elements &amp; Orders</h3>';
+  if (G.elements.length <= 70) {
+    html += '<div class="table-wrap"><table><thead><tr><th>Element</th><th>Order</th></tr></thead><tbody>';
+    for (const e of G.elements) {
+      html += `<tr><td><strong>${e}</strong></td><td>${elementOrder(e, G)}</td></tr>`;
+    }
+    html += '</tbody></table></div>';
+  } else {
+    html += `<p style="padding:12px; color:var(--text-3);">${G.elements.length} elements — table too large to display.</p>`;
+  }
+
+  if (G.elements.length <= 12) {
+    html += '<h3><span class="num">2</span> Cayley Table</h3>';
+    html += '<div class="table-wrap"><table><thead><tr><th>∗</th>';
+    G.elements.forEach(e => html += '<th>' + e + '</th>');
+    html += '</tr></thead><tbody>';
+    G.elements.forEach(a => {
+      html += '<tr><td class="cayley-identity"><strong>' + a + '</strong></td>';
+      G.elements.forEach(b => html += '<td>' + G.op(a, b) + '</td>');
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  if (subs.length > 0) {
+    html += '<h3><span class="num">3</span> Subgroups &amp; Normality</h3>';
+    html += '<div class="table-wrap"><table><thead><tr><th>#</th><th>Elements</th><th>Order</th><th>Normal?</th></tr></thead><tbody>';
+    subs.forEach((s, i) => {
+      const isNorm = normals.some(nn => JSON.stringify(nn) === JSON.stringify(s));
+      const elStr = s.length > 8 ? s.slice(0, 8).join(', ') + ', … (' + s.length + ' total)' : s.join(', ');
+      html += `<tr><td>H${i}</td><td>{${elStr}}</td><td>${s.length}</td><td style="color:${isNorm ? 'var(--success)' : 'var(--error)'};">${isNorm ? '✓' : '✗'}</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+
+  html += '<h3><span class="num">4</span> Applications</h3>';
+  const apps = {
+    V4: 'Klein four — parity of two bits, error detection',
+    Zn: 'Clock arithmetic, rotations of n-gon, modular systems',
+    Dn: 'Symmetry of n-gon, molecular chemistry, robotics',
+    Sn: 'Permutations of n objects, sorting, scheduling',
+    An: 'Even permutations, rotational symmetries, Galois theory'
+  };
+  html += `<p style="color:var(--text-2); font-size:14px;">${apps[type] || 'Multiple applications'}</p>`;
+  contentDiv.innerHTML = html;
+});
+
+/* ============================================================
+   HELPER FUNCTIONS FOR DYNAMIC GROUP BUILDING
+   ============================================================ */
+
+// General dihedral multiplication for any n
+function dnMultiplyGeneral(a, b, n) {
+  function parse(el) {
+    if (el === 'e') return { k: 0, refl: false };
+    if (el.startsWith('sr')) {
+      const rest = el.slice(2);
+      if (rest === '') return { k: 1, refl: true };
+      if (rest === '²') return { k: 2, refl: true };
+      if (rest === '³') return { k: 3, refl: true };
+      if (rest.startsWith('^')) return { k: parseInt(rest.slice(1)), refl: true };
+      return { k: 1, refl: true };
+    }
+    if (el.startsWith('r')) {
+      const rest = el.slice(1);
+      if (rest === '') return { k: 1, refl: false };
+      if (rest === '²') return { k: 2, refl: false };
+      if (rest === '³') return { k: 3, refl: false };
+      if (rest.startsWith('^')) return { k: parseInt(rest.slice(1)), refl: false };
+      return { k: 1, refl: false };
+    }
+    return { k: 0, refl: false };
+  }
+  const A = parse(a), B = parse(b);
+  let k, refl;
+  if (!A.refl) { k = (A.k + B.k) % n; refl = B.refl; }
+  else { k = (A.k - B.k + n) % n; refl = !B.refl; }
+  // Format back
+  let s;
+  if (!refl) {
+    if (k === 0) s = 'e';
+    else if (k === 1) s = 'r';
+    else if (k === 2) s = 'r²';
+    else if (k === 3) s = 'r³';
+    else s = 'r^' + k;
+  } else {
+    if (k === 0) s = 's';
+    else if (k === 1) s = 'sr';
+    else if (k === 2) s = 'sr²';
+    else if (k === 3) s = 'sr³';
+    else s = 'sr^' + k;
+  }
+  return s;
+}
+
+// Build symmetric group S_n for n ≤ 6 (n! ≤ 720)
+function buildSymmetricGroup(n) {
+  if (n === 1) {
+    return { name: 'S1', elements: ['()'], op: (a, b) => '()', identity: '()', parityMap: { '()': 'even' } };
+  }
+  // Generate all permutations of [1..n]
+  const base = [];
+  for (let i = 1; i <= n; i++) base.push(i);
+  const perms = [];
+  function permute(arr, l) {
+    if (l === arr.length - 1) { perms.push(arr.slice()); return; }
+    for (let i = l; i < arr.length; i++) {
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+      permute(arr, l + 1);
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+    }
+  }
+  permute(base.slice(), 0);
+
+  // Convert each perm to cycle notation string (canonical)
+  function toCyclesString(perm) {
+    const visited = new Array(n).fill(false);
+    const cycles = [];
+    for (let i = 0; i < n; i++) {
+      if (!visited[i]) {
+        const cyc = [];
+        let j = i;
+        while (!visited[j]) { visited[j] = true; cyc.push(j + 1); j = perm[j] - 1; }
+        if (cyc.length > 1) cycles.push(cyc);
+      }
+    }
+    if (cycles.length === 0) return 'e';
+    return cycles.map(c => '(' + c.join('') + ')').join('');
+  }
+
+  const elements = [];
+  const permMap = {}; // string -> array
+  for (const p of perms) {
+    const s = toCyclesString(p);
+    if (!(s in permMap)) {
+      elements.push(s);
+      permMap[s] = p;
+    }
+  }
+
+  // Composition: apply b first, then a
+  const op = (a, b) => {
+    const pa = permMap[a], pb = permMap[b];
+    const result = pb.map(x => pa[x - 1]);
+    return toCyclesString(result);
+  };
+
+  // Parity
+  const parityMap = {};
+  for (const s of elements) {
+    const p = permMap[s];
+    const visited = new Array(n).fill(false);
+    let c = 0;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i]) { let j = i; while (!visited[j]) { visited[j] = true; j = p[j] - 1; } c++; }
+    }
+    parityMap[s] = (n - c) % 2 === 0 ? 'even' : 'odd';
+  }
+
+  return { name: 'S' + n, elements, op, identity: 'e', parityMap, permMap };
+}
+
+ 
+
+/* ATTACH GLOBAL MCQ HANDLERS */
+// Attach nav handlers AFTER modules are rendered
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.addEventListener('click', () => goTo(n.dataset.module));
+});
+
+attachGlobalHandlers();
+</script>
+
+</body>
+</html>
+
+
